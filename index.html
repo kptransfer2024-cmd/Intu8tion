@@ -347,7 +347,7 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
       <div class="tbl-wrap"><table class="vt"><thead><tr id="wc-hdr"></tr></thead><tbody id="wc-body"></tbody></table></div>
       <div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
   <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_rows <span id="wc-nr" style="color:var(--text2);font-weight:500">= 12</span></span>
-  <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_columns <span id="wc-nc" style="color:var(--text2);font-weight:500">= 7</span></span>
+  <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_columns <span id="wc-nc" style="color:var(--text2);font-weight:500">= 5</span></span>
   <span style="font-size:11px;color:var(--text3);font-style:italic">rows unchanged · one column added</span>
 </div>
     </div>
@@ -369,7 +369,7 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
       </div>
       <div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
         <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_rows <span style="color:var(--text2);font-weight:500">= 12</span></span>
-        <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_columns <span id="wcs-num-cols" style="color:var(--text2);font-weight:500">= 8</span></span>
+        <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_columns <span id="wcs-num-cols" style="color:var(--text2);font-weight:500">= 6</span></span>
         <span style="font-size:11px;color:var(--text3);font-style:italic">rows unchanged · columns added</span>
       </div>
     </div>
@@ -388,7 +388,7 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
       </div>
       <div class="tbl-wrap"><table class="vt"><thead><tr id="rl-hdr"></tr></thead><tbody id="rl-body"></tbody></table></div>
       <div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
-  <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_rows <span id="rl-nr" style="color:var(--text2);font-weight:500">= 12</span></span>
+  <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_rows <span id="rl-nr" style="color:var(--text2);font-weight:500">= 6</span></span>
   <span style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text3)">tbl.num_columns <span id="rl-nc" style="color:var(--text2);font-weight:500">= 6</span></span>
   <span style="font-size:11px;color:var(--text3);font-style:italic">rows unchanged · column renamed</span>
 </div>
@@ -715,7 +715,7 @@ hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
       <div class="controls">
         <span class="lbl">start:</span><input type="number" id="ar-start" value="0" style="width:55px" oninput="updateArange()"/>
         <span class="lbl">stop:</span><input type="number" id="ar-stop" value="10" style="width:55px" oninput="updateArange()"/>
-        <span class="lbl">step:</span><input type="number" id="ar-step" value="2" style="width:55px" oninput="updateArange()"/>
+        <span class="lbl">step:</span><input type="number" id="ar-step" value="1" style="width:55px" oninput="updateArange()"/>
         <button class="btn btn-primary" onclick="animateArange()">run ▶</button>
       </div>
       <div class="arange-vis" id="arange-vis"></div>
@@ -1124,7 +1124,7 @@ function animateGroup(){
 renderGrpSrc([]);updateGrpCode();
 
 function updatePivotCode(){const c1=document.getElementById('pvt-col1').value,c2=document.getElementById('pvt-col2').value,vals=document.getElementById('pvt-vals').value,coll=document.getElementById('pvt-collect').value;document.getElementById('pvt-code').innerHTML=vals?`tbl.<span class="fn">pivot</span>(<span class="st">"${c1}"</span>, <span class="st">"${c2}"</span>, <span class="st">"${vals}"</span>, ${coll==='mean'?'np.mean':coll==='max'?'np.max':coll==='sum'?'np.sum':'count'})`:`tbl.<span class="fn">pivot</span>(<span class="st">"${c1}"</span>, <span class="st">"${c2}"</span>)`;}
-function renderPivot(){const c1=document.getElementById('pvt-col1').value,c2=document.getElementById('pvt-col2').value,vals=document.getElementById('pvt-vals').value,coll=document.getElementById('pvt-collect').value;const cols=[...new Set(students.map(r=>r[c1]))].sort();const rows=[...new Set(students.map(r=>r[c2]))].sort();const af={count:a=>a.length,mean:a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:0,max:a=>a.length?Math.max(...a):0,sum:a=>a.reduce((x,y)=>x+y,0)}[coll];let html=`<table class="vt"><thead><tr><th>${c2} \ ${c1}</th>`;cols.forEach(cv2=>html+=`<th>${cv2}</th>`);html+='<th class="pvt-total">total</th></tr></thead><tbody>';const cT={};cols.forEach(ck=>cT[ck]=0);rows.forEach(rv=>{html+=`<tr><td><strong>${rv}</strong></td>`;let rt=0;cols.forEach(cv=>{const m=students.filter(r=>r[c1]===cv&&r[c2]===rv);const v=vals?af(m.map(r=>r[vals])):m.length;cT[cv]=(cT[cv]||0)+v;rt+=v;html+=`<td class="${v>0?'pvt-cell-hi':''}">${v||'0'}</td>`;});html+=`<td class="pvt-total">${rt}</td></tr>`;});html+='<tr><td class="pvt-total"><strong>total</strong></td>';let grand=0;cols.forEach(ck=>{html+=`<td class="pvt-total">${cT[ck]||0}</td>`;grand+=cT[ck]||0;});html+=`<td class="pvt-total"><strong>${grand}</strong></td></tr></tbody></table>`;document.getElementById('pvt-out').innerHTML=html;const _pnr=document.getElementById('pvt-nr');if(_pnr)_pnr.textContent='= '+rows.length;const _pnc=document.getElementById('pvt-nc');if(_pnc)_pnc.textContent='= '+(cols.length+1);}
+function renderPivot(){const c1=document.getElementById('pvt-col1').value,c2=document.getElementById('pvt-col2').value,vals=document.getElementById('pvt-vals').value,coll=document.getElementById('pvt-collect').value;const cols=[...new Set(students.map(r=>r[c1]))].sort();const rows=[...new Set(students.map(r=>r[c2]))].sort();const af={count:a=>a.length,mean:a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:0,max:a=>a.length?Math.max(...a):0,sum:a=>a.reduce((x,y)=>x+y,0)}[coll];let html=`<table class="vt"><thead><tr><th>${c2} \ ${c1}</th>`;cols.forEach(cv2=>html+=`<th>${cv2}</th>`);html+='</tr></thead><tbody>';rows.forEach(rv=>{html+=`<tr><td><strong>${rv}</strong></td>`;cols.forEach(cv=>{const m=students.filter(r=>r[c1]===cv&&r[c2]===rv);const v=vals?af(m.map(r=>r[vals])):m.length;html+=`<td class="${v>0?'pvt-cell-hi':''}">${v||'0'}</td>`;});html+=`</tr>`;});html+='</tbody></table>';document.getElementById('pvt-out').innerHTML=html;const _pnr=document.getElementById('pvt-nr');if(_pnr)_pnr.textContent='= '+rows.length;const _pnc=document.getElementById('pvt-nc');if(_pnc)_pnc.textContent='= '+(cols.length+1);}
 updatePivotCode();renderPivot();
 
 const studentsA=[{id:1,name:'Alice',major:'CS'},{id:2,name:'Bob',major:'DS'},{id:3,name:'Cora',major:'Math'},{id:4,name:'Dev',major:'CS'},{id:5,name:'Eva',major:'DS'},{id:6,name:'Finn',major:'Math'}];
@@ -1217,6 +1217,7 @@ function updateArange(){
   // Smart display: omit defaults (start=0, step=1)
   let args;
   if(s===0 && st===1) args=`${e}`;
+  else if(s===0) args=`${e}, ${st}`;
   else if(st===1) args=`${s}, ${e}`;
   else args=`${s}, ${e}, ${st}`;
   document.getElementById('arange-code').innerHTML=`np.<span class="fn">arange</span>(${args})`;
@@ -1290,6 +1291,684 @@ function applyWCS(){
 }
 
 applyWCS();
+
+
+// ════════════════════════════════════════════════════════════════════
+// PATCH BLOCK — all new features added here, overriding originals
+// ════════════════════════════════════════════════════════════════════
+
+// ── 1. SELECT num_rows/num_columns: already updates nc, add nr=12 fix ──
+// (initSelect already updates sel-nc; sel-nr is always 12 — set on init)
+(function(){ const el=document.getElementById('sel-nr'); if(el) el.textContent='= 12'; })();
+
+// ── 2. DROP num_rows fix: nr always 12 ────────────────────────────────
+(function(){ const el=document.getElementById('drop-nr'); if(el) el.textContent='= 12'; })();
+
+// ── 3. SAMPLE: smart code — tbl.sample() when k==12 and rep==true ─────
+(function(){
+  const orig = window.updateSampCode;
+  window.updateSampCode = function(){
+    const k = parseInt(document.getElementById('samp-k').value);
+    const rep = document.getElementById('samp-rep').value;
+    const _snr = document.getElementById('samp-nr'); if(_snr) _snr.textContent = '= ' + k;
+    if(k === students.length && rep === 'true')
+      document.getElementById('samp-code').innerHTML = `tbl.<span class="fn">sample</span>()`;
+    else if(rep === 'true')
+      document.getElementById('samp-code').innerHTML = `tbl.<span class="fn">sample</span>(${k})`;
+    else
+      document.getElementById('samp-code').innerHTML = `tbl.<span class="fn">sample</span>(${k}, with_replacement=<span class="kw">False</span>)`;
+  };
+  // set default k to 12
+  const kInput = document.getElementById('samp-k');
+  if(kInput){ kInput.value = '12'; }
+  updateSampCode();
+})();
+
+// ── 4. SORT: restore column highlight animation ────────────────────────
+window.applySort = function(){
+  const col = document.getElementById('sort-col').value;
+  const dir = document.getElementById('sort-dir').value;
+  const sorted = [...students].sort((a,b) => dir==='asc' ? (a[col]>b[col]?1:-1) : (a[col]<b[col]?1:-1));
+  const tb = document.getElementById('sort-body'); tb.innerHTML = '';
+  const colKeys = ['name','major','grade','year','gpa','units'];
+  const colIdx = colKeys.indexOf(col);
+  sorted.forEach(r => {
+    const tr = document.createElement('tr');
+    colKeys.forEach((k, i) => {
+      const td = document.createElement('td');
+      td.innerHTML = k === 'major' ? mb(r[k]) : r[k];
+      if(i === colIdx) td.dataset.sc = '1';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  // animate sort column top-to-bottom
+  tb.querySelectorAll('[data-sc]').forEach((cell, i) => {
+    cell.style.transition = 'background .2s, color .2s';
+    setTimeout(() => {
+      cell.style.background = 'var(--blue-bg)';
+      cell.style.color = 'var(--blue-text)';
+    }, i * 80);
+  });
+};
+
+// ── 5. WHERE: already updates where-nr (line 1002 in base) ────────────
+//    Just re-trigger on load
+(function(){ if(typeof applyWhere === 'function') applyWhere(); })();
+
+// ── 6. WITH_COLUMN: only new col amber + animate row by row ───────────
+window.applyWC = function(){
+  const d = wcDef[document.getElementById('wc-choice').value];
+  // Show header with new col highlighted amber
+  document.getElementById('wc-hdr').innerHTML =
+    `<th>name</th><th>major</th><th>grade</th><th>gpa</th>` +
+    `<th style="background:var(--amber-bg);color:var(--amber-text)">${d.col}</th>`;
+  const tb = document.getElementById('wc-body'); tb.innerHTML = '';
+  // Phase 1: render all rows with new col blank/dim
+  students.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.gpa}</td>` +
+      `<td style="opacity:0.15;font-family:'DM Mono',monospace">—</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('wc-code').innerHTML =
+    `tbl.<span class="fn">with_column</span>(<span class="st">"${d.col}"</span>, <span class="fn">make_array</span>(...))`;
+  // Phase 2: animate new col values appearing row by row
+  students.forEach((r, i) => {
+    setTimeout(() => {
+      const rows = tb.querySelectorAll('tr');
+      const td = rows[i] && rows[i].querySelector('td:last-child');
+      if(!td) return;
+      const val = d.fn(r);
+      td.style.background = 'var(--amber-bg)';
+      td.style.color = 'var(--amber-text)';
+      td.style.fontWeight = '600';
+      td.style.opacity = '0';
+      td.style.transition = 'opacity .3s';
+      td.textContent = val;
+      requestAnimationFrame(() => requestAnimationFrame(() => { td.style.opacity = '1'; }));
+    }, 200 + i * 80);
+  });
+};
+
+// ── 7. WITH_COLUMNS: animate each new col appearing row by row ─────────
+window.applyWCS = function(){
+  const colDefs = [
+    {id:'wcs-letter', col:'letter grade', fn: r => r.grade>=90?'A':r.grade>=80?'B':r.grade>=70?'C':'D'},
+    {id:'wcs-pass',   col:'pass',         fn: r => r.grade>=75?'True':'False'},
+    {id:'wcs-above',  col:'above_avg',    fn: r => r.grade>=81?'True':'False'},
+  ].filter(d => { const el = document.getElementById(d.id); return el && el.checked; });
+  const base = ['name','major','grade','gpa'];
+  const hdr = document.getElementById('wcs-hdr'); if(!hdr) return;
+  hdr.innerHTML = '<tr>' +
+    base.map(col => `<th>${col}</th>`).join('') +
+    colDefs.map(d => `<th style="background:var(--amber-bg);color:var(--amber-text)">${d.col}</th>`).join('') +
+    '</tr>';
+  const tb = document.getElementById('wcs-body'); tb.innerHTML = '';
+  // Phase 1: all rows, new cols dim
+  students.forEach(r => {
+    const tr = document.createElement('tr');
+    let html = `<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.gpa}</td>`;
+    html += colDefs.map(() => `<td style="opacity:0.15">—</td>`).join('');
+    tr.innerHTML = html; tb.appendChild(tr);
+  });
+  // Phase 2: animate col by col, row by row
+  colDefs.forEach((def, ci) => {
+    students.forEach((_, ri) => {
+      setTimeout(() => {
+        const row = tb.querySelectorAll('tr')[ri]; if(!row) return;
+        const tds = row.querySelectorAll('td');
+        const td = tds[4 + ci]; if(!td) return;
+        const val = def.fn(students[ri]);
+        td.style.background = 'var(--amber-bg)';
+        td.style.color = 'var(--amber-text)';
+        td.style.fontWeight = '600';
+        td.style.opacity = '0';
+        td.style.transition = 'opacity .25s';
+        td.textContent = val;
+        requestAnimationFrame(() => requestAnimationFrame(() => { td.style.opacity = '1'; }));
+      }, 300 + (ci * students.length + ri) * 55);
+    });
+  });
+  const lines = colDefs.map(d =>
+    `&nbsp;&nbsp;<span class="st">"${d.col}"</span>, make_array(...)`).join(',<br>');
+  document.getElementById('wcs-code').innerHTML = lines
+    ? `tbl.<span class="fn">with_columns</span>(<br>${lines}<br>)`
+    : `tbl.<span class="fn">with_columns</span>() <span class="cm">// select at least one column</span>`;
+  const nc = document.getElementById('wcs-num-cols');
+  if(nc) nc.textContent = '= ' + (4 + colDefs.length);
+};
+applyWCS(); // re-init with animation version
+
+// ── 8. RELABELED: animate old→new label ───────────────────────────────
+window.applyRelabel = function(){
+  const old = document.getElementById('rl-old').value;
+  const nw  = document.getElementById('rl-new').value || old;
+  document.getElementById('rl-code').innerHTML =
+    `tbl.<span class="fn">relabeled</span>(<span class="st">"${old}"</span>, <span class="st">"${nw}"</span>)`;
+  const hdr = document.getElementById('rl-hdr'); hdr.innerHTML = '';
+  // Step 1: show all headers, old one in blue
+  allCols.forEach(col => {
+    const th = document.createElement('th');
+    th.textContent = col;
+    th.style.transition = 'all .35s';
+    if(col === old) {
+      th.style.background = 'var(--blue-bg)';
+      th.style.color = 'var(--blue-text)';
+      th.style.fontWeight = '600';
+    }
+    hdr.appendChild(th);
+  });
+  const tb = document.getElementById('rl-body'); tb.innerHTML = '';
+  students.slice(0,6).forEach(r => {
+    const tr = document.createElement('tr');
+    allCols.forEach(col => { tr.innerHTML += `<td>${col==='major'?mb(r[col]):r[col]}</td>`; });
+    tb.appendChild(tr);
+  });
+  // Step 2: after 700ms shrink out old label, pop in new amber label
+  setTimeout(() => {
+    const ths = hdr.querySelectorAll('th');
+    const idx = allCols.indexOf(old);
+    if(ths[idx]){
+      ths[idx].style.transform = 'scaleY(0)';
+      ths[idx].style.opacity = '0';
+      setTimeout(() => {
+        ths[idx].textContent = nw;
+        ths[idx].style.background = 'var(--amber-bg)';
+        ths[idx].style.color = 'var(--amber-text)';
+        ths[idx].style.border = '2px solid var(--amber)';
+        ths[idx].style.transform = 'scaleY(1)';
+        ths[idx].style.opacity = '1';
+        ths[idx].style.fontWeight = '700';
+      }, 300);
+    }
+  }, 700);
+};
+applyRelabel();
+
+// ── 9. COLUMN: full input table + animate extraction ──────────────────
+// First inject the new HTML structure (if panel still has old layout)
+(function(){
+  const panel = document.getElementById('col-column');
+  if(!panel || panel.querySelector('#col-tbl-hdr')) return; // already patched
+  const card = panel.querySelector('.card');
+  if(!card) return;
+  // Replace card contents
+  const colCode = card.querySelector('#col-out-code');
+  const colPick = card.querySelector('#col-pick') || card.querySelector('select');
+  card.innerHTML =
+    `<div class="code" id="col-out-code">tbl.<span class="fn">column</span>(<span class="st">"name"</span>)</div>` +
+    `<div class="controls">` +
+      `<span class="lbl">tbl.column(</span>` +
+      `<select id="col-pick" onchange="wcUpdateCol()"><option>name</option><option>major</option><option>grade</option><option>year</option><option>gpa</option><option>units</option></select>` +
+      `<span class="lbl">)</span>` +
+      `<button class="btn btn-primary" onclick="wcAnimateCol()">run ▶</button>` +
+    `</div>` +
+    `<div style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:flex-start">` +
+      `<div><div class="step-label">input table</div>` +
+        `<div class="tbl-wrap"><table class="vt"><thead><tr id="col-tbl-hdr"></tr></thead><tbody id="col-tbl-body"></tbody></table></div></div>` +
+      `<div><div class="step-label" id="col-arr-label">→ array</div>` +
+        `<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px" id="col-arr-out"></div></div>` +
+    `</div>` +
+    `<div class="ref-row" style="margin-top:10px"><span class="ref-code">tbl.num_columns</span><span class="ref-desc">6</span></div>` +
+    `<div class="ref-row"><span class="ref-code">tbl.num_rows</span><span class="ref-desc">12</span></div>`;
+})();
+
+function wcRenderColTbl(col, hiRow){
+  const keys = ['name','major','grade','year','gpa','units'];
+  const ci = keys.indexOf(col);
+  const hdr = document.getElementById('col-tbl-hdr');
+  if(hdr){ hdr.innerHTML = ''; keys.forEach((k,i)=>{ const th=document.createElement('th'); th.textContent=k; if(i===ci) th.style.cssText='background:var(--purple-bg);color:var(--purple-text)'; hdr.appendChild(th); }); }
+  const tb = document.getElementById('col-tbl-body'); if(!tb) return;
+  tb.innerHTML = '';
+  students.forEach((r, ri) => {
+    const tr = document.createElement('tr');
+    keys.forEach((k, i) => {
+      const td = document.createElement('td');
+      td.innerHTML = k === 'major' ? mb(r[k]) : r[k];
+      if(i === ci){
+        if(ri === hiRow) td.style.cssText = 'background:var(--purple-bg);color:var(--purple-text);font-weight:600;transition:background .2s';
+        else td.style.cssText = 'background:#f8f4ff;opacity:0.55';
+      }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+function wcUpdateCol(){
+  const col = document.getElementById('col-pick').value;
+  document.getElementById('col-out-code').innerHTML = `tbl.<span class="fn">column</span>(<span class="st">"${col}"</span>)`;
+  wcRenderColTbl(col, -1);
+  document.getElementById('col-arr-out').innerHTML = '';
+  const lbl = document.getElementById('col-arr-label'); if(lbl) lbl.textContent = '→ array';
+}
+function wcAnimateCol(){
+  const col = document.getElementById('col-pick').value;
+  document.getElementById('col-out-code').innerHTML = `tbl.<span class="fn">column</span>(<span class="st">"${col}"</span>)`;
+  const lbl = document.getElementById('col-arr-label'); if(lbl) lbl.textContent = col + ' → array';
+  const out = document.getElementById('col-arr-out'); out.innerHTML = '';
+  wcRenderColTbl(col, -1);
+  students.forEach((r, i) => {
+    setTimeout(() => {
+      wcRenderColTbl(col, i);
+      const cell = document.createElement('div');
+      cell.className = 'ac arr-out';
+      cell.style.cssText = 'opacity:0;transform:translateX(-10px);transition:opacity .25s,transform .25s';
+      cell.textContent = String(r[col]);
+      out.appendChild(cell);
+      requestAnimationFrame(() => requestAnimationFrame(() => { cell.style.opacity='1'; cell.style.transform='translateX(0)'; }));
+    }, i * 110);
+  });
+  setTimeout(() => wcRenderColTbl(col, -1), students.length * 110 + 200);
+}
+// init
+wcUpdateCol();
+
+// ── 10. APPLY: row-by-row animated arrow ──────────────────────────────
+// Patch the HTML to add apply-arrow-col div (only if not there)
+(function(){
+  const hint = document.getElementById('apply-hint');
+  if(!hint) return;
+  const arrowWrap = document.getElementById('apply-arrow-col');
+  if(arrowWrap) return; // already patched
+  // Inject arrow column between src table and arr-out
+  const arrOut = document.getElementById('apply-arr-out');
+  if(!arrOut) return;
+  const arrowDiv = document.createElement('div');
+  arrowDiv.id = 'apply-arrow-col';
+  arrowDiv.style.cssText = 'display:flex;flex-direction:column;justify-content:center;padding-top:28px;gap:4px;flex-shrink:0';
+  arrowDiv.innerHTML = '<div style="font-size:13px;color:var(--purple)">→</div>';
+  arrOut.parentNode.insertBefore(arrowDiv, arrOut);
+  const fnLbl = document.createElement('div');
+  fnLbl.id = 'apply-fn-label';
+  fnLbl.style.cssText = 'font-size:11px;color:var(--text3);text-align:center;margin-bottom:2px';
+  arrowDiv.insertBefore(fnLbl, arrowDiv.firstChild);
+})();
+
+window.applyApply = function(){
+  const k   = document.getElementById('apply-fn').value;
+  const col = document.getElementById('apply-col').value;
+  const d   = applyFns[k];
+  const tb  = document.getElementById('apply-body-src'); if(!tb) return;
+
+  // Render input table
+  tb.innerHTML = '';
+  students.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.name}</td><td style="font-family:'DM Mono',monospace">${r[col]}</td>`;
+    tb.appendChild(tr);
+  });
+  const sh = document.getElementById('apply-src-col'); if(sh) sh.textContent = col;
+  const lbl = document.getElementById('apply-arr-label');
+  if(lbl) lbl.textContent = d.label + '(' + col + ') → array';
+
+  // Hide arrow column entirely
+  const arrowCol = document.getElementById('apply-arrow-col');
+  if(arrowCol) arrowCol.style.display = 'none';
+
+  // Pre-create all result cells hidden
+  const out = document.getElementById('apply-arr-out'); out.innerHTML = '';
+  students.forEach((r, i) => {
+    const res = d.fn(r[col]);
+    const cell = document.createElement('div');
+    cell.className = 'ac arr-out';
+    cell.id = 'apply-res-' + i;
+    cell.style.cssText = 'opacity:0;transform:translateX(-6px);transition:opacity .28s,transform .28s';
+    cell.textContent = String(res);
+    out.appendChild(cell);
+  });
+
+  // Animate: highlight input row, reveal result cell
+  const tblRows = tb.querySelectorAll('tr');
+  students.forEach((r, i) => {
+    setTimeout(() => {
+      // Highlight current input row
+      tblRows.forEach((row, ri) => {
+        row.style.background = ri === i ? 'var(--purple-bg)' : '';
+        const ltd = row.querySelector('td:last-child');
+        if(ltd) ltd.style.color = ri === i ? 'var(--purple-text)' : '';
+      });
+      // Reveal result cell
+      const cell = document.getElementById('apply-res-' + i);
+      if(cell){ cell.style.opacity = '1'; cell.style.transform = 'translateX(0)'; }
+    }, i * 180);
+  });
+
+  // Done: clear highlights
+  setTimeout(() => {
+    tblRows.forEach(row => {
+      row.style.background = '';
+      const ltd = row.querySelector('td:last-child'); if(ltd) ltd.style.color = '';
+    });
+    const hint = document.getElementById('apply-hint');
+    if(hint) hint.textContent = d.label + ' applied to each ' + col + ' value — returns an array, not a table column';
+  }, students.length * 180 + 150);
+};
+// Add animation CSS
+if(!document.getElementById('patch-css')){
+  const s=document.createElement('style'); s.id='patch-css';
+  s.textContent=`@keyframes applyArrow{0%{transform:translateX(-5px);opacity:0}100%{transform:translateX(0);opacity:1}}`;
+  document.head.appendChild(s);
+}
+window.updateApplyCode = function(){
+  const k=document.getElementById('apply-fn').value, col=document.getElementById('apply-col').value, d=applyFns[k];
+  document.getElementById('apply-code').innerHTML=`tbl.<span class="fn">apply</span>(${d.label}, <span class="st">"${col}"</span>)`;
+  const sh=document.getElementById('apply-src-col'); if(sh) sh.textContent=col;
+  window.applyApply();
+};
+applyApply();
+
+// ── 11. GROUP: multi-column aggregate output ───────────────────────────
+window.animateGroup = function(){
+  const col = document.getElementById('grp-col').value;
+  const agg = document.getElementById('grp-agg').value;
+  const keys = [...new Set(students.map(r => r[col]))].sort();
+  const colorMap = {}; keys.forEach((k,i) => colorMap[k] = i);
+  const numericCols = ['grade','year','gpa','units'];
+  const aggCols = allCols.filter(k => k !== col);
+  const af = {
+    count: a => a.length,
+    mean:  a => Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10,
+    max:   a => Math.max(...a),
+    min:   a => Math.min(...a),
+    sum:   a => a.reduce((x,y)=>x+y,0)
+  }[agg];
+  const sfx = {count:'count', mean:' mean', max:' max', min:' min', sum:' sum'}[agg];
+
+  // Step 1: render input table with group colors (normal, all visible)
+  renderGrpSrc(students.map(r => colorMap[r[col]]));
+
+  // Step 2: build output table structure (hidden)
+  const outTbl = document.getElementById('grp-out-tbl');
+  const gc = document.getElementById('grp-cards');
+  outTbl.style.opacity = '0';
+  gc.innerHTML = '';
+
+  const hdr = document.getElementById('grp-out-hdr');
+  let hh = `<tr><th>${col}</th>`;
+  if(agg === 'count'){ hh += '<th>count</th>'; }
+  else { aggCols.forEach(k => { hh += numericCols.includes(k) ? `<th>${k}${sfx}</th>` : `<th>${k}</th>`; }); }
+  hh += '</tr>';
+  hdr.innerHTML = hh;
+
+  const tb = document.getElementById('grp-out-body'); tb.innerHTML = '';
+  keys.forEach(k => {
+    const rows = students.filter(r => r[col] === k);
+    const tr = document.createElement('tr');
+    tr.classList.add(grpColors[colorMap[k] % 4]);
+    tr.style.cssText = 'opacity:0;transition:opacity .4s,transform .4s;transform:translateY(8px)';
+    let rh = `<td><strong>${k}</strong></td>`;
+    if(agg === 'count'){ rh += `<td><strong>${rows.length}</strong></td>`; }
+    else {
+      aggCols.forEach(ak => {
+        rh += numericCols.includes(ak)
+          ? `<td><strong>${af(rows.map(r=>r[ak]))}</strong></td>`
+          : `<td style="color:var(--text3);font-size:11px">—</td>`;
+      });
+    }
+    tr.innerHTML = rh;
+    tb.appendChild(tr);
+  });
+
+  // Show output table container
+  setTimeout(() => { outTbl.style.opacity = '1'; }, 400);
+
+  // Step 3: animate each group — highlight matching src rows, reveal output row + card
+  keys.forEach((k, gi) => {
+    setTimeout(() => {
+      // Update src table: full opacity for current group, dimmed for others
+      const srcRows = document.getElementById('grp-src').querySelectorAll('tr');
+      srcRows.forEach((tr, ri) => {
+        const r = students[ri];
+        if(r && r[col] === k) {
+          tr.style.opacity = '1';
+          tr.style.outline = '2px solid var(--sky-dark)';
+          tr.style.boxShadow = '0 0 0 1px var(--sky)';
+        } else {
+          tr.style.opacity = '0.2';
+          tr.style.outline = '';
+          tr.style.boxShadow = '';
+        }
+      });
+
+      // Reveal output row (slide up + fade in)
+      const outRows = tb.querySelectorAll('tr');
+      if(outRows[gi]){
+        outRows[gi].style.opacity = '1';
+        outRows[gi].style.transform = 'translateY(0)';
+      }
+
+      // Add summary card with pop-in animation
+      const cardVal = agg === 'count'
+        ? students.filter(r => r[col] === k).length
+        : af(students.filter(r => r[col] === k).map(r => r.grade));
+      const cls = mClass[k] || 'bio';
+      const card = document.createElement('div');
+      card.className = 'gcard ' + cls;
+      card.style.cssText = 'opacity:0;transform:scale(0.8);transition:opacity .35s,transform .35s';
+      card.innerHTML = `<div class="gtitle">${k}</div><div class="gval">${cardVal}</div><div class="gsub">${agg==='count'?'count':'grade'+sfx}</div>`;
+      gc.appendChild(card);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        card.style.opacity = '1';
+        card.style.transform = 'scale(1)';
+      }));
+    }, 500 + gi * 550);
+  });
+
+  // Step 4: restore src table to full colors, update stats
+  setTimeout(() => {
+    renderGrpSrc(students.map(r => colorMap[r[col]]));
+    const _gnr = document.getElementById('grp-nr'); if(_gnr) _gnr.textContent = '= ' + keys.length;
+    const _gnc = document.getElementById('grp-nc');
+    if(_gnc){
+      const oc = agg === 'count' ? 2 : 1 + aggCols.filter(k => numericCols.includes(k)).length;
+      _gnc.textContent = '= ' + oc;
+    }
+  }, 500 + keys.length * 550 + 300);
+};
+
+// ── 12. PIVOT: full input table + animated reveal ──────────────────────
+(function(){
+  const panel=document.getElementById('manip-pivot'); if(!panel) return;
+  const card=panel.querySelector('.card'); if(!card||card.querySelector('#pvt-src')) return;
+  // Rebuild pivot card with input table
+  const code=card.querySelector('#pvt-code')||card.querySelector('.code');
+  const controls=card.querySelectorAll('.controls');
+  const oldOut=card.querySelector('#pvt-out');
+  if(!oldOut) return;
+  // Insert input table before output
+  const srcDiv=document.createElement('div');
+  srcDiv.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start';
+  srcDiv.innerHTML=
+    `<div><div class="step-label">input table</div>` +
+    `<div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>major</th><th>grade</th><th>year</th><th>gpa</th><th>units</th></tr></thead><tbody id="pvt-src"></tbody></table></div></div>` +
+    `<div><div class="step-label">pivot table</div><div class="tbl-wrap" id="pvt-out2" style="min-height:60px"></div></div>`;
+  card.insertBefore(srcDiv, oldOut);
+  // Move old pvt-out id to new pvt-out2 and remove old
+  oldOut.id='pvt-out-old'; // keep for compat but hidden
+  oldOut.style.display='none';
+  // Redirect renderPivot to use pvt-out2
+})();
+
+function pvtRenderSrc(hiFn, vColIdx){
+  const tb=document.getElementById('pvt-src'); if(!tb) return;
+  const keys=['name','major','grade','year','gpa','units'];
+  tb.innerHTML='';
+  students.forEach(r=>{
+    const tr=document.createElement('tr');
+    const hl=hiFn?hiFn(r):false;
+    if(hl) tr.style.cssText='background:var(--blue-bg);transition:background .3s';
+    keys.forEach((k,i)=>{
+      const td=document.createElement('td');
+      td.innerHTML=k==='major'?mb(r[k]):r[k];
+      if(vColIdx>=0 && i===vColIdx){
+        if(hl) td.style.cssText='background:var(--amber-bg);color:var(--amber-text);font-weight:600';
+        else td.style.cssText='background:var(--amber-bg);opacity:0.45';
+      }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+function pvtRenderTable(opacity0){
+  const c1=document.getElementById('pvt-col1').value, c2=document.getElementById('pvt-col2').value;
+  const vals=document.getElementById('pvt-vals').value, coll=document.getElementById('pvt-collect').value;
+  const cols=[...new Set(students.map(r=>r[c1]))].sort();
+  const rows=[...new Set(students.map(r=>r[c2]))].sort();
+  const af={count:a=>a.length,mean:a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:0,max:a=>a.length?Math.max(...a):0,sum:a=>a.reduce((x,y)=>x+y,0)}[coll];
+  const op=opacity0?'opacity:0;transition:opacity .4s':'';
+  let html=`<table class="vt"><thead><tr><th>${c2} \\ ${c1}</th>`;
+  cols.forEach(cv=>html+=`<th>${cv}</th>`);
+  html+='</tr></thead><tbody>';
+  rows.forEach(rv=>{
+    html+=`<tr><td><strong>${rv}</strong></td>`;
+    cols.forEach(cv=>{
+      const m=students.filter(r=>r[c1]===cv&&r[c2]===rv);
+      const v=vals?af(m.map(r=>r[vals])):m.length;
+      html+=`<td class="${v>0?'pvt-cell-hi':''}" style="${op}">${v||'0'}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+='</tbody></table>';
+  const outEl=document.getElementById('pvt-out2')||document.getElementById('pvt-out');
+  if(outEl) outEl.innerHTML=html;
+  // Also update old el for compat
+  const oldOut=document.getElementById('pvt-out'); if(oldOut&&oldOut.id==='pvt-out') oldOut.innerHTML=html;
+  const _pnr=document.getElementById('pvt-nr'); if(_pnr){ const rows2=[...new Set(students.map(r=>r[document.getElementById('pvt-col2').value]))]; _pnr.textContent='= '+rows2.length; }
+  const _pnc=document.getElementById('pvt-nc'); if(_pnc){ const cols2=[...new Set(students.map(r=>r[document.getElementById('pvt-col1').value]))]; _pnc.textContent='= '+(cols2.length+1); }
+}
+
+window.renderPivot = function(){ pvtRenderTable(false); pvtRenderSrc(null,-1); };
+
+function animatePivot(){
+  const c2=document.getElementById('pvt-col2').value;
+  const vals=document.getElementById('pvt-vals').value;
+  const inputKeys=['name','major','grade','year','gpa','units'];
+  const vColIdx=vals?inputKeys.indexOf(vals):-1;
+  const rows=[...new Set(students.map(r=>r[c2]))].sort();
+  pvtRenderTable(true);
+  pvtRenderSrc(null,-1);
+  let delay=0;
+  rows.forEach((rv,ri)=>{
+    setTimeout(()=>{
+      pvtRenderSrc(r=>r[c2]===rv, vColIdx);
+      const outEl=document.getElementById('pvt-out2')||document.getElementById('pvt-out');
+      const pvtRows=outEl?outEl.querySelectorAll('tbody tr'):[];
+      if(pvtRows[ri]) pvtRows[ri].querySelectorAll('td').forEach((td,ti)=>setTimeout(()=>{td.style.opacity='1';},ti*65));
+    },delay);
+    delay+=520;
+  });
+  setTimeout(()=>{
+    pvtRenderSrc(null,-1);
+    const outEl=document.getElementById('pvt-out2')||document.getElementById('pvt-out');
+    if(outEl){ const allR=outEl.querySelectorAll('tbody tr'); const lr=allR[allR.length-1]; if(lr) lr.querySelectorAll('td').forEach((td,ti)=>setTimeout(()=>{td.style.opacity='1';},ti*40)); }
+  },delay);
+}
+
+// Patch pivot run button
+(function(){
+  const panel=document.getElementById('manip-pivot'); if(!panel) return;
+  panel.querySelectorAll('button.btn-primary').forEach(btn=>{
+    if(btn.textContent.includes('run')) btn.onclick=animatePivot;
+  });
+  pvtRenderSrc(null,-1);
+  pvtRenderTable(false);
+})();
+
+// ── 13. JOIN: randomize + bigger tables ───────────────────────────────
+const joinNamesPool=['Alice','Bob','Cora','Dev','Eva','Finn','Gina','Hao','Iris','Jake','Kai','Lena'];
+const joinMajorsList=['CS','DS','Math','Bio','Eng'];
+const joinMClass={CS:'cs',DS:'ds',Math:'math',Bio:'bio',Eng:'eng'};
+let jA=[
+  {id:1,name:'Alice',major:'CS'},{id:2,name:'Bob',major:'DS'},
+  {id:3,name:'Cora',major:'Math'},{id:4,name:'Dev',major:'CS'},
+  {id:5,name:'Eva',major:'DS'},{id:6,name:'Finn',major:'Math'},
+  {id:7,name:'Gina',major:'Bio'},{id:8,name:'Hao',major:'Eng'}
+];
+let jB=[
+  {sid:1,grade:92},{sid:2,grade:75},{sid:3,grade:88},
+  {sid:5,grade:95},{sid:7,grade:84},{sid:9,grade:71}
+];
+
+function jInit(){
+  let tb=document.getElementById('join-a'); if(!tb) return;
+  tb.innerHTML='';
+  jA.forEach(r=>{
+    const tr=document.createElement('tr'); tr.id='ja-'+r.id;
+    const cls=joinMClass[r.major]||'bio';
+    tr.innerHTML=`<td>${r.id}</td><td>${r.name}</td><td><span class="badge b-${cls}">${r.major}</span></td>`;
+    tb.appendChild(tr);
+  });
+  tb=document.getElementById('join-b'); if(!tb) return;
+  tb.innerHTML='';
+  jB.forEach(r=>{ const tr=document.createElement('tr'); tr.id='jb-'+r.sid; tr.innerHTML=`<td>${r.sid}</td><td>${r.grade}</td>`; tb.appendChild(tr); });
+  document.getElementById('join-res').innerHTML='';
+  document.getElementById('join-info').textContent='';
+}
+
+function jRandomize(){
+  const names=[...joinNamesPool].sort(()=>Math.random()-.5);
+  const majs=[...joinMajorsList,...joinMajorsList].sort(()=>Math.random()-.5);
+  const lenA=Math.floor(Math.random()*3)+6; // 6-8
+  const lenB=Math.floor(Math.random()*3)+6; // 6-8
+  jA=Array.from({length:lenA},(_,i)=>({id:i+1,name:names[i],major:majs[i]}));
+  const ids=[1,2,3,4,5,6,7,8,9,10];
+  const picked=[...ids].sort(()=>Math.random()-.5).slice(0,lenB).sort((a,b)=>a-b);
+  const grades=[72,75,78,80,82,84,85,87,88,90,91,93,95];
+  jB=picked.map(sid=>({sid,grade:grades[Math.floor(Math.random()*grades.length)]}));
+  jInit();
+}
+
+function jAnimate(){
+  jInit();
+  const matches=jA.filter(a=>jB.some(b=>b.sid===a.id));
+  const tb=document.getElementById('join-res');
+  matches.forEach((a,i)=>{
+    setTimeout(()=>{
+      const b=jB.find(x=>x.sid===a.id);
+      document.getElementById('ja-'+a.id)?.classList.add('row-hi');
+      document.getElementById('jb-'+a.id)?.classList.add('row-hi2');
+      const cls=joinMClass[a.major]||'bio';
+      const tr=document.createElement('tr'); tr.className='row-new';
+      tr.innerHTML=`<td>${a.id}</td><td>${a.name}</td><td><span class="badge b-${cls}">${a.major}</span></td><td>${b.grade}</td>`;
+      tb.appendChild(tr);
+    },i*400);
+  });
+  setTimeout(()=>{
+    jA.filter(a=>!jB.some(b=>b.sid===a.id)).forEach(a=>document.getElementById('ja-'+a.id)?.classList.add('row-fade'));
+    jB.filter(b=>!jA.some(a=>a.id===b.sid)).forEach(b=>document.getElementById('jb-'+b.sid)?.classList.add('row-fade'));
+    document.getElementById('join-info').textContent=`${matches.length} matched · ${jA.length-matches.length} from tblA unmatched`;
+    const _jnr=document.getElementById('join-nr'); if(_jnr) _jnr.textContent='= '+matches.length;
+  }, matches.length*400+100);
+}
+
+// Patch join panel buttons
+(function(){
+  const panel=document.getElementById('manip-join'); if(!panel) return;
+  const ctrl=panel.querySelector('.controls'); if(!ctrl) return;
+  // Replace controls to add randomize
+  const animBtn=ctrl.querySelector('button.btn-primary');
+  if(animBtn) animBtn.onclick=jAnimate;
+  // Add randomize button if not present
+  if(!ctrl.querySelector('[onclick="jRandomize()"]')){
+    const rb=document.createElement('button'); rb.className='btn'; rb.textContent='randomize ↺'; rb.onclick=jRandomize;
+    ctrl.insertBefore(rb, animBtn||ctrl.firstChild);
+  }
+  // Expand join-a table header to match 8 rows
+  const joinAHdr=panel.querySelector('#join-a')?.closest('table')?.querySelector('thead tr');
+  if(joinAHdr && joinAHdr.children.length<3)
+    joinAHdr.innerHTML='<th>id</th><th>name</th><th>major</th>';
+  jInit();
+})();
+
+// ── 14. COLUMN tbl.column() - also fix showColumn to use wcAnimateCol ─
+window.showColumn = wcAnimateCol;
+
+// ── RE-RENDER all panels on load ──────────────────────────────────────
+renderRows6('sort-body', students);
+updateSortCode();
+
 </script>
 
 
