@@ -1,0 +1,793 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px}
+.top-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:10px}
+.ttab{padding:5px 13px;border-radius:var(--border-radius-md);border:0.5px solid transparent;cursor:pointer;font-size:13px;color:var(--color-text-secondary);background:transparent;transition:all .15s}
+.ttab.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary);font-weight:500}
+.ttab:hover:not(.active){background:var(--color-background-secondary)}
+.page{display:none}.page.active{display:block}
+.sub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.stab{padding:4px 11px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;font-size:12px;color:var(--color-text-secondary);background:transparent;transition:all .15s}
+.stab.active{background:var(--color-background-tertiary);color:var(--color-text-primary);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;margin-bottom:10px;color:var(--color-text-primary)}
+.desc{font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;line-height:1.6}
+.run-btn{padding:5px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:12px;font-weight:500;color:var(--color-text-primary);transition:all .15s}
+.run-btn:hover{background:var(--color-background-secondary)}
+.run-btn:active{transform:scale(.98)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+select,input[type=number],input[type=text]{padding:5px 9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:12px;color:var(--color-text-primary);font-family:var(--font-sans)}
+.lbl{font-size:12px;color:var(--color-text-secondary)}
+.tbl-wrap{overflow-x:auto;margin-bottom:10px}
+table.vt{width:100%;border-collapse:collapse;font-size:12px}
+table.vt th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--color-border-secondary);color:var(--color-text-secondary);font-weight:500;font-size:11px;letter-spacing:.03em;background:var(--color-background-secondary);cursor:pointer;user-select:none}
+table.vt td{padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary);transition:all .3s}
+.th-sel{background:#E6F1FB!important;color:#0C447C!important}
+.row-fade{opacity:.12}
+.row-hi td{background:#EAF3DE}
+.row-hi2 td{background:#E1F5EE}
+.row-new td{background:#FAEEDA}
+.row-grp0 td{background:#E1F5EE}
+.row-grp1 td{background:#E6F1FB}
+.row-grp2 td{background:#FAEEDA}
+.row-grp3 td{background:#EEEDFE}
+.arr-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.ac{width:40px;height:40px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;transition:all .3s;background:var(--color-background-primary);color:var(--color-text-primary);flex-shrink:0}
+.ac.hi{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
+.ac.res{background:#EAF3DE;border-color:#639922;color:#27500A}
+.ac.res.hi{background:#C0DD97}
+.ac.bool-t{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.ac.bool-f{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D}
+.ac.selected{background:#EEEDFE;border-color:#7F77DD;color:#3C3489}
+.ac.appended{background:#FAEEDA;border-color:#FAC775;color:#633806}
+.albl{font-size:12px;color:var(--color-text-secondary);width:80px;flex-shrink:0;font-family:var(--font-mono)}
+.hint{font-size:11px;color:var(--color-text-secondary);font-style:italic;margin-top:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500}
+.b-cs{background:#E1F5EE;color:#085041}
+.b-ds{background:#E6F1FB;color:#0C447C}
+.b-math{background:#FAEEDA;color:#633806}
+.b-bio{background:#EEEDFE;color:#3C3489}
+.result-info{font-size:12px;color:var(--color-text-secondary);padding:4px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:inline-block}
+.gcards{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.gcard{flex:1;min-width:90px;border-radius:var(--border-radius-md);padding:10px 12px;border:0.5px solid}
+.gcard.cs{background:#E1F5EE;border-color:#5DCAA5}
+.gcard.ds{background:#E6F1FB;border-color:#85B7EB}
+.gcard.math{background:#FAEEDA;border-color:#FAC775}
+.gcard.bio{background:#EEEDFE;border-color:#AFA9EC}
+.gtitle{font-size:11px;font-weight:500;margin-bottom:4px}
+.cs .gtitle{color:#085041}.ds .gtitle{color:#0C447C}.math .gtitle{color:#633806}.bio .gtitle{color:#3C3489}
+.gval{font-size:22px;font-weight:500}
+.cs .gval{color:#0F6E56}.ds .gval{color:#185FA5}.math .gval{color:#854F0B}.bio .gval{color:#534AB7}
+.gsub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.two-col{grid-template-columns:1fr}}
+.ref-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:12px}
+.ref-row:last-child{border-bottom:none}
+.ref-code{font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);flex-shrink:0}
+.ref-desc{font-size:12px;color:var(--color-text-secondary);text-align:right}
+.arange-vis{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.arange-cell{padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:12px;font-family:var(--font-mono);background:var(--color-background-primary);transition:all .3s}
+.arange-cell.hi{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
+.step-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.scalar-box{padding:6px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-family:var(--font-mono);font-size:14px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-primary);min-width:44px;text-align:center}
+.pvt-cell-hi{background:#E6F1FB;color:#0C447C;font-weight:500}
+.join-wrap{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.join-tbl{flex:1;min-width:110px}
+.join-arrow{display:flex;align-items:center;font-size:20px;color:var(--color-text-secondary);padding-top:28px}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:16px 0}
+</style>
+
+<div style="padding:.75rem 0">
+
+<div class="top-tabs">
+  <button class="ttab active" onclick="goPage('col')">Column ops</button>
+  <button class="ttab" onclick="goPage('row')">Row ops</button>
+  <button class="ttab" onclick="goPage('manip')">Data manipulation</button>
+  <button class="ttab" onclick="goPage('array')">Arrays</button>
+  <button class="ttab" onclick="goPage('misc')">Misc functions</button>
+</div>
+
+<!-- ======== COLUMN OPS ======== -->
+<div class="page active" id="pg-col">
+  <div class="sub-tabs">
+    <button class="stab active" onclick="goSub('col','select')">select</button>
+    <button class="stab" onclick="goSub('col','drop')">drop</button>
+    <button class="stab" onclick="goSub('col','with_column')">with_column</button>
+    <button class="stab" onclick="goSub('col','relabeled')">relabeled</button>
+    <button class="stab" onclick="goSub('col','column')">column / labels</button>
+  </div>
+  <div class="panel active" id="col-select">
+    <div class="code" id="sel-code">tbl.select("name", "grade")</div>
+    <div class="desc">Returns a new table with only the selected columns. Click headers to toggle.</div>
+    <div class="controls"><span class="lbl">click headers →</span><button class="run-btn" onclick="initSelect()">apply ▶</button><span class="result-info" id="sel-info">2 selected</span></div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr id="sel-hdr"></tr></thead><tbody id="sel-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="col-drop">
+    <div class="code" id="drop-code">tbl.drop()</div>
+    <div class="desc">Returns a new table <em>without</em> the specified columns. Click headers to mark.</div>
+    <div class="controls"><span class="lbl">click to drop →</span><button class="run-btn" onclick="initDrop()">apply ▶</button><span class="result-info" id="drop-info">0 dropped</span></div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr id="drop-hdr"></tr></thead><tbody id="drop-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="col-with_column">
+    <div class="code" id="wc-code">tbl.with_column("score", make_array(...))</div>
+    <div class="desc">Returns a new table with an added column.</div>
+    <div class="controls">
+      <select id="wc-choice" onchange="wcPreview()"><option value="score">add "score"</option><option value="letter">add "letter grade"</option><option value="pass">add "pass"</option></select>
+      <button class="run-btn" onclick="applyWC()">apply ▶</button>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr id="wc-hdr"></tr></thead><tbody id="wc-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="col-relabeled">
+    <div class="code" id="rl-code">tbl.relabeled("name", "student_name")</div>
+    <div class="desc">Returns a new table with a column renamed. Original is unchanged.</div>
+    <div class="controls">
+      <span class="lbl">rename</span>
+      <select id="rl-old"><option>name</option><option>major</option><option>grade</option><option>year</option></select>
+      <span class="lbl">→</span>
+      <input type="text" id="rl-new" value="student_name" style="width:110px"/>
+      <button class="run-btn" onclick="applyRelabel()">apply ▶</button>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr id="rl-hdr"></tr></thead><tbody id="rl-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="col-column">
+    <div class="code" id="col-out-code">tbl.column("name")</div>
+    <div class="desc">Extract a column as an array. Also shows labels, num_rows, num_columns.</div>
+    <div class="controls">
+      <span class="lbl">tbl.column(</span>
+      <select id="col-pick" onchange="showColumn()"><option>name</option><option>major</option><option>grade</option><option>year</option></select>
+      <span class="lbl">)</span>
+      <button class="run-btn" onclick="showColumn()">run ▶</button>
+    </div>
+    <div class="arr-row" id="col-arr-out"></div>
+    <div style="margin-top:12px">
+      <div class="ref-row"><span class="ref-code">tbl.labels</span><span class="ref-desc">('name', 'major', 'grade', 'year')</span></div>
+      <div class="ref-row"><span class="ref-code">tbl.num_columns</span><span class="ref-desc">4</span></div>
+      <div class="ref-row"><span class="ref-code">tbl.num_rows</span><span class="ref-desc">8</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ROW OPS ======== -->
+<div class="page" id="pg-row">
+  <div class="sub-tabs">
+    <button class="stab active" onclick="goSub('row','where')">where</button>
+    <button class="stab" onclick="goSub('row','sort')">sort</button>
+    <button class="stab" onclick="goSub('row','take')">take</button>
+    <button class="stab" onclick="goSub('row','sample')">sample</button>
+  </div>
+  <div class="panel active" id="row-where">
+    <div class="code" id="where-code">tbl.where("grade", are.above(80))</div>
+    <div class="desc">Filters rows by a predicate. All <code style="font-size:12px">are.</code> predicates below. Prefix with <code style="font-size:12px">not_</code> to negate.</div>
+    <div class="controls">
+      <span class="lbl">column:</span>
+      <select id="wh-col" onchange="updateWhereCode()"><option>grade</option><option>year</option></select>
+      <select id="wh-pred" onchange="updateWhereCode();toggleWhere2()">
+        <option value="above">are.above(x)</option>
+        <option value="below">are.below(x)</option>
+        <option value="equal">are.equal_to(x)</option>
+        <option value="not_equal">are.not_equal_to(x)</option>
+        <option value="aboveq">are.above_or_equal_to(x)</option>
+        <option value="belowq">are.below_or_equal_to(x)</option>
+        <option value="between">are.between(x, y)</option>
+        <option value="between_eq">are.between_or_equal_to(x, y)</option>
+        <option value="strictly">are.strictly_between(x, y)</option>
+      </select>
+      <input type="number" id="wh-val" value="80" style="width:55px" oninput="updateWhereCode()"/>
+      <span id="wh-y-wrap" style="display:none;gap:4px;align-items:center">
+        <span class="lbl">y:</span><input type="number" id="wh-val2" value="90" style="width:55px" oninput="updateWhereCode()"/>
+      </span>
+      <button class="run-btn" onclick="applyWhere()">run ▶</button>
+      <span class="result-info" id="wh-info"></span>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>major</th><th>grade</th><th>year</th></tr></thead><tbody id="wh-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="row-sort">
+    <div class="code" id="sort-code">tbl.sort("grade", descending=True)</div>
+    <div class="desc">Sorts rows by a column. Defaults to ascending.</div>
+    <div class="controls">
+      <span class="lbl">sort by:</span>
+      <select id="sort-col" onchange="updateSortCode()"><option>grade</option><option>name</option><option>year</option></select>
+      <select id="sort-dir" onchange="updateSortCode()"><option value="desc">descending</option><option value="asc">ascending</option></select>
+      <button class="run-btn" onclick="applySort()">run ▶</button>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>major</th><th>grade</th><th>year</th></tr></thead><tbody id="sort-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="row-take">
+    <div class="code" id="take-code">tbl.take(make_array(0, 2, 4))</div>
+    <div class="desc">Selects rows by index (0-based). Click rows to toggle. Single index doesn't need <code style="font-size:12px">make_array</code>.</div>
+    <div class="controls"><span class="lbl">click rows →</span><button class="run-btn" onclick="initTake()">apply ▶</button><span class="result-info" id="take-info">3 rows selected</span></div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr><th>#</th><th>name</th><th>major</th><th>grade</th><th>year</th></tr></thead><tbody id="take-body"></tbody></table></div>
+  </div>
+  <div class="panel" id="row-sample">
+    <div class="code" id="samp-code">tbl.sample(4)</div>
+    <div class="desc">Randomly samples k rows. Default: with replacement.</div>
+    <div class="controls">
+      <span class="lbl">k =</span>
+      <input type="number" id="samp-k" value="4" min="1" max="8" style="width:50px" oninput="updateSampCode()"/>
+      <select id="samp-rep" onchange="updateSampCode()"><option value="true">with_replacement=True</option><option value="false">with_replacement=False</option></select>
+      <button class="run-btn" onclick="applySample()">run ▶</button>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>major</th><th>grade</th><th>year</th></tr></thead><tbody id="samp-body"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ======== DATA MANIPULATION ======== -->
+<div class="page" id="pg-manip">
+  <div class="sub-tabs">
+    <button class="stab active" onclick="goSub('manip','apply')">apply</button>
+    <button class="stab" onclick="goSub('manip','group')">group</button>
+    <button class="stab" onclick="goSub('manip','pivot')">pivot</button>
+    <button class="stab" onclick="goSub('manip','join')">join</button>
+  </div>
+  <div class="panel active" id="manip-apply">
+    <div class="code" id="apply-code">tbl.apply(np.round, "grade")</div>
+    <div class="desc">Applies a function to every value in a column and returns an array. Choose from common numpy functions.</div>
+    <div class="controls">
+      <span class="lbl">function:</span>
+      <select id="apply-fn" onchange="updateApplyCode(); applyApply()">
+        <option value="round">np.round</option>
+        <option value="sqrt">np.sqrt</option>
+        <option value="abs">np.abs</option>
+        <option value="square">np.square</option>
+        <option value="log">np.log</option>
+        <option value="floor">np.floor</option>
+        <option value="ceil">np.ceil</option>
+      </select>
+      <button class="run-btn" onclick="applyApply()">run ▶</button>
+    </div>
+    <div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>grade</th><th id="apply-new-col">→ np.round(grade)</th></tr></thead><tbody id="apply-body"></tbody></table></div>
+    <div class="hint" id="apply-hint"></div>
+  </div>
+  <div class="panel" id="manip-group">
+    <div class="code" id="grp-code">tbl.group("major", np.mean)</div>
+    <div class="desc">Groups rows by unique values, aggregating with a collect function.</div>
+    <div class="controls">
+      <span class="lbl">group by:</span>
+      <select id="grp-col" onchange="updateGrpCode();resetGroup()"><option>major</option><option>year</option></select>
+      <span class="lbl">collect:</span>
+      <select id="grp-agg" onchange="updateGrpCode();resetGroup()">
+        <option value="count">count (default)</option>
+        <option value="mean">np.mean</option>
+        <option value="max">np.max</option>
+        <option value="min">np.min</option>
+        <option value="sum">np.sum</option>
+      </select>
+      <button class="run-btn" onclick="animateGroup()">run ▶</button>
+    </div>
+    <div class="two-col" style="align-items:start">
+      <div><div class="step-label">input table</div>
+        <div class="tbl-wrap"><table class="vt"><thead><tr><th>name</th><th>major</th><th>grade</th><th>year</th></tr></thead><tbody id="grp-src"></tbody></table></div>
+      </div>
+      <div><div class="step-label">output table</div>
+        <div class="tbl-wrap"><table class="vt" id="grp-out-tbl" style="opacity:0;transition:opacity .4s"><thead id="grp-out-hdr"></thead><tbody id="grp-out-body"></tbody></table></div>
+        <div class="gcards" id="grp-cards" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="manip-pivot">
+    <div class="code" id="pvt-code">tbl.pivot("major", "year")</div>
+    <div class="desc">Cross-tabulation: unique values of col1 become columns, col2 values become rows.</div>
+    <div class="controls">
+      <span class="lbl">col1 (→ columns):</span>
+      <select id="pvt-col1" onchange="updatePivotCode();renderPivot()"><option>major</option><option>year</option></select>
+      <span class="lbl">col2 (→ rows):</span>
+      <select id="pvt-col2" onchange="updatePivotCode();renderPivot()"><option>year</option><option>major</option></select>
+    </div>
+    <div class="controls">
+      <span class="lbl">values (optional):</span>
+      <select id="pvt-vals" onchange="updatePivotCode();renderPivot()"><option value="">— none —</option><option value="grade">grade</option></select>
+      <span class="lbl">collect:</span>
+      <select id="pvt-collect" onchange="updatePivotCode();renderPivot()"><option value="count">count</option><option value="mean">np.mean</option><option value="max">np.max</option><option value="sum">np.sum</option></select>
+      <button class="run-btn" onclick="renderPivot()">run ▶</button>
+    </div>
+    <div class="tbl-wrap" id="pvt-out"></div>
+  </div>
+  <div class="panel" id="manip-join">
+    <div class="code">tblA.join("id", tblB, "student_id")</div>
+    <div class="desc">Combines two tables on a shared key. Only matching rows are kept.</div>
+    <div class="controls"><button class="run-btn" onclick="animateJoin()">animate ▶</button><span class="result-info" id="join-info"></span></div>
+    <div class="join-wrap">
+      <div class="join-tbl"><div class="step-label">students</div><div class="tbl-wrap"><table class="vt"><thead><tr><th>id</th><th>name</th><th>major</th></tr></thead><tbody id="join-a"></tbody></table></div></div>
+      <div class="join-arrow">⟶</div>
+      <div class="join-tbl"><div class="step-label">scores</div><div class="tbl-wrap"><table class="vt"><thead><tr><th>student_id</th><th>grade</th></tr></thead><tbody id="join-b"></tbody></table></div></div>
+      <div class="join-arrow">⟶</div>
+      <div class="join-tbl"><div class="step-label">result</div><div class="tbl-wrap"><table class="vt"><thead><tr><th>id</th><th>name</th><th>major</th><th>grade</th></tr></thead><tbody id="join-res"></tbody></table></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ARRAYS ======== -->
+<div class="page" id="pg-array">
+  <div class="sub-tabs">
+    <button class="stab active" onclick="goSub('array','arith')">array ± array</button>
+    <button class="stab" onclick="goSub('array','scalar')">array ± scalar</button>
+    <button class="stab" onclick="goSub('array','agg')">aggregation</button>
+    <button class="stab" onclick="goSub('array','arange')">arange</button>
+    <button class="stab" onclick="goSub('array','item')">item</button>
+    <button class="stab" onclick="goSub('array','append')">append</button>
+  </div>
+
+  <!-- array ± array -->
+  <div class="panel active" id="array-arith">
+    <div class="code" id="arith-code">arr_a + arr_b</div>
+    <div class="desc">Element-wise operation between two arrays. Values are randomized — or edit them yourself.</div>
+    <div class="controls">
+      <select id="arith-op" onchange="updateArithCode()">
+        <option value="+">+  add</option>
+        <option value="-">−  subtract</option>
+        <option value="*">×  multiply</option>
+        <option value="/">÷  divide</option>
+        <option value=">">＞ greater than</option>
+        <option value="<">＜ less than</option>
+        <option value="==">== equal</option>
+      </select>
+      <button class="run-btn" onclick="randomizeArith()">randomize ↺</button>
+      <button class="run-btn" onclick="animateArith()">run ▶</button>
+    </div>
+    <div class="arr-row">
+      <span class="albl">arr_a</span>
+      <input type="number" class="ac" id="aa0" style="text-align:center"/>
+      <input type="number" class="ac" id="aa1" style="text-align:center"/>
+      <input type="number" class="ac" id="aa2" style="text-align:center"/>
+      <input type="number" class="ac" id="aa3" style="text-align:center"/>
+      <input type="number" class="ac" id="aa4" style="text-align:center"/>
+    </div>
+    <div class="arr-row"><span class="albl" id="arith-op-lbl">+</span></div>
+    <div class="arr-row">
+      <span class="albl">arr_b</span>
+      <input type="number" class="ac" id="ab0" style="text-align:center"/>
+      <input type="number" class="ac" id="ab1" style="text-align:center"/>
+      <input type="number" class="ac" id="ab2" style="text-align:center"/>
+      <input type="number" class="ac" id="ab3" style="text-align:center"/>
+      <input type="number" class="ac" id="ab4" style="text-align:center"/>
+    </div>
+    <div class="arr-row" style="margin-top:4px">
+      <span class="albl">=</span>
+      <div id="ar-r0" class="ac res">—</div><div id="ar-r1" class="ac res">—</div>
+      <div id="ar-r2" class="ac res">—</div><div id="ar-r3" class="ac res">—</div>
+      <div id="ar-r4" class="ac res">—</div>
+    </div>
+    <div class="hint" id="arith-hint">edit values or click randomize, then run</div>
+  </div>
+
+  <!-- array ± scalar -->
+  <div class="panel" id="array-scalar">
+    <div class="code" id="scalar-code">arr + 10</div>
+    <div class="desc">A scalar is broadcast to every element. Edit freely.</div>
+    <div class="controls">
+      <select id="scalar-op" onchange="updateScalarCode()">
+        <option value="+">+  add</option>
+        <option value="-">−  subtract</option>
+        <option value="*">×  multiply</option>
+        <option value="/">÷  divide</option>
+        <option value=">">＞ greater than</option>
+        <option value="<">＜ less than</option>
+        <option value="==">== equal</option>
+      </select>
+      <button class="run-btn" onclick="randomizeScalar()">randomize ↺</button>
+      <button class="run-btn" onclick="animateScalar()">run ▶</button>
+    </div>
+    <div class="arr-row">
+      <span class="albl">arr</span>
+      <input type="number" class="ac" id="sa0" style="text-align:center"/>
+      <input type="number" class="ac" id="sa1" style="text-align:center"/>
+      <input type="number" class="ac" id="sa2" style="text-align:center"/>
+      <input type="number" class="ac" id="sa3" style="text-align:center"/>
+      <input type="number" class="ac" id="sa4" style="text-align:center"/>
+    </div>
+    <div class="arr-row">
+      <span class="albl" id="scalar-op-lbl">+</span>
+      <div class="scalar-box" id="scalar-display">10</div>
+      <input type="number" id="scalar-val" value="10" style="width:65px" oninput="updateScalarCode(); document.getElementById('scalar-display').textContent=this.value||0"/>
+      <span class="lbl">← scalar</span>
+    </div>
+    <div class="arr-row">
+      <span class="albl">=</span>
+      <div id="sr-r0" class="ac res">—</div><div id="sr-r1" class="ac res">—</div>
+      <div id="sr-r2" class="ac res">—</div><div id="sr-r3" class="ac res">—</div>
+      <div id="sr-r4" class="ac res">—</div>
+    </div>
+    <div class="hint" id="scalar-hint">same scalar applied to every element</div>
+  </div>
+
+  <!-- aggregation -->
+  <div class="panel" id="array-agg">
+    <div class="code" id="agg-code">np.mean(arr)</div>
+    <div class="desc">Collapse an array to a single value.</div>
+    <div class="controls">
+      <select id="agg-fn" onchange="updateAggCode()">
+        <option value="mean">np.mean</option>
+        <option value="sum">sum</option>
+        <option value="max">max</option>
+        <option value="min">min</option>
+        <option value="std">np.std</option>
+        <option value="len">len</option>
+        <option value="count_nz">np.count_nonzero</option>
+      </select>
+      <button class="run-btn" onclick="applyAgg()">run ▶</button>
+    </div>
+    <div class="arr-row" id="agg-cells"></div>
+    <div style="margin-top:10px;font-size:13px;color:var(--color-text-secondary)">→ <span id="agg-result" style="font-size:22px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono);margin-left:4px">—</span></div>
+  </div>
+
+  <!-- arange -->
+  <div class="panel" id="array-arange">
+    <div class="code" id="arange-code">np.arange(0, 10, 2)</div>
+    <div class="desc">Generates a sequence from start up to (not including) stop.</div>
+    <div class="controls">
+      <span class="lbl">start:</span><input type="number" id="ar-start" value="0" style="width:52px" oninput="updateArange()"/>
+      <span class="lbl">stop:</span><input type="number" id="ar-stop" value="10" style="width:52px" oninput="updateArange()"/>
+      <span class="lbl">step:</span><input type="number" id="ar-step" value="2" style="width:52px" oninput="updateArange()"/>
+      <button class="run-btn" onclick="animateArange()">run ▶</button>
+    </div>
+    <div class="arange-vis" id="arange-vis"></div>
+    <div class="hint" id="arange-hint">stop is excluded</div>
+  </div>
+
+  <!-- item — separate panel -->
+  <div class="panel" id="array-item">
+    <div class="code" id="item-code">array.item(2)</div>
+    <div class="desc">Returns the element at the given index. Python indices start at 0. Negative indices count from the end.</div>
+    <div class="arr-row" id="item-cells"></div>
+    <div style="margin-top:4px" class="arr-row" id="item-idx-row">
+      <span class="albl" style="font-size:11px;color:var(--color-text-secondary)">index</span>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <span class="lbl">array.item(</span>
+      <input type="number" id="item-idx" value="2" min="-8" max="7" style="width:55px" oninput="highlightItem()"/>
+      <span class="lbl">)</span>
+      <button class="run-btn" onclick="highlightItem()">run ▶</button>
+      <span class="result-info" id="item-result"></span>
+    </div>
+    <div class="hint">Try negative indices: item(-1) = last element, item(-2) = second to last…</div>
+  </div>
+
+  <!-- append — separate panel, accumulates -->
+  <div class="panel" id="array-append">
+    <div class="code" id="append-code">np.append(array, 42)</div>
+    <div class="desc">Returns a new array with the value added to the end. Each run adds another element — the array grows!</div>
+    <div class="controls">
+      <span class="lbl">np.append(array,</span>
+      <input type="number" id="append-val" value="42" style="width:65px" oninput="updateAppendCode()"/>
+      <span class="lbl">)</span>
+      <button class="run-btn" onclick="doAppend()">run ▶</button>
+      <button class="run-btn" onclick="resetAppend()">reset ↺</button>
+    </div>
+    <div class="step-label" style="margin-bottom:6px">current array</div>
+    <div class="arr-row" id="append-cells"></div>
+    <div class="hint" id="append-hint"></div>
+  </div>
+</div>
+
+<!-- ======== MISC FUNCTIONS ======== -->
+<div class="page" id="pg-misc">
+  <div class="sub-tabs">
+    <button class="stab active" onclick="goSub('misc','strings')">string methods</button>
+    <button class="stab" onclick="goSub('misc','sampleprop')">sample_proportions</button>
+    <button class="stab" onclick="goSub('misc','percentile')">percentile</button>
+  </div>
+
+  <div class="panel active" id="misc-strings">
+    <div class="desc" style="margin-bottom:12px">String methods used in Data 8.</div>
+    <div class="controls">
+      <span class="lbl">string:</span>
+      <input type="text" id="str-input" value="Data Science" style="width:130px" oninput="applyStr()"/>
+      <select id="str-fn" onchange="applyStr()">
+        <option value="len">len(str)</option>
+        <option value="split">str.split(" ")</option>
+        <option value="upper">str.upper()</option>
+        <option value="lower">str.lower()</option>
+        <option value="replace">str.replace("a","@")</option>
+        <option value="join">" - ".join(array)</option>
+      </select>
+      <button class="run-btn" onclick="applyStr()">run ▶</button>
+    </div>
+    <div class="code" id="str-code">len("Data Science")</div>
+    <div style="margin-top:10px;font-size:13px;color:var(--color-text-secondary)">→ <span id="str-result" style="font-size:18px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono);margin-left:4px">12</span></div>
+    <hr class="divider"/>
+    <div class="desc">Quick reference:</div>
+    <div class="ref-row"><span class="ref-code">str.replace(old, new)</span><span class="ref-desc">replace all occurrences of old with new</span></div>
+    <div class="ref-row"><span class="ref-code">str.split(sep)</span><span class="ref-desc">split into a list at each separator</span></div>
+    <div class="ref-row"><span class="ref-code">sep.join(array)</span><span class="ref-desc">join array elements with sep between each</span></div>
+    <div class="ref-row"><span class="ref-code">len(str)</span><span class="ref-desc">number of characters</span></div>
+  </div>
+
+  <div class="panel" id="misc-sampleprop">
+    <div class="code" id="sp-code">sample_proportions(100, make_array(0.5, 0.5))</div>
+    <div class="desc">Samples n items from a distribution defined by model_proportions (must sum to 1). Returns proportions observed.</div>
+    <div class="controls">
+      <span class="lbl">n =</span>
+      <input type="number" id="sp-n" value="100" min="10" max="10000" style="width:75px" oninput="updateSpCode()"/>
+      <span class="lbl">model:</span>
+      <select id="sp-model" onchange="updateSpCode()">
+        <option value="fair">fair coin [0.5, 0.5]</option>
+        <option value="die">fair die [1/6 each]</option>
+        <option value="biased">biased coin [0.3, 0.7]</option>
+        <option value="three">three categories [0.5, 0.3, 0.2]</option>
+      </select>
+      <button class="run-btn" onclick="doSampleProp()">run ▶</button>
+    </div>
+    <div class="arr-row" id="sp-out" style="flex-wrap:wrap;gap:10px;margin-top:8px"></div>
+    <div class="hint" id="sp-hint">each run gives a different sample — law of large numbers: bigger n → closer to model</div>
+  </div>
+
+  <div class="panel" id="misc-percentile">
+    <div class="code" id="pct-code">percentile(50, arr)</div>
+    <div class="desc">Returns the p-th percentile of an array. Note: this is the datascience library's <code style="font-size:12px">percentile</code>, not <code style="font-size:12px">np.percentile</code>. The highlighted cells are those counted up to the percentile.</div>
+    <div class="controls">
+      <span class="lbl">p =</span>
+      <input type="number" id="pct-p" value="50" min="0" max="100" style="width:55px" oninput="doPercentile(); updatePctCode()"/>
+      <button class="run-btn" onclick="doPercentile()">run ▶</button>
+      <span class="result-info" id="pct-info"></span>
+    </div>
+    <div class="step-label" style="margin-bottom:6px">array (sorted)</div>
+    <div class="arr-row" id="pct-cells"></div>
+    <div style="margin-top:10px;font-size:13px;color:var(--color-text-secondary)">→ <span id="pct-result" style="font-size:22px;font-weight:500;font-family:var(--font-mono);color:var(--color-text-primary);margin-left:4px">—</span></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const students=[
+  {name:"Alice",major:"CS",grade:92,year:2},{name:"Bob",major:"DS",grade:75,year:3},
+  {name:"Cora",major:"Math",grade:88,year:1},{name:"Dev",major:"CS",grade:61,year:4},
+  {name:"Eva",major:"DS",grade:95,year:2},{name:"Finn",major:"Math",grade:72,year:3},
+  {name:"Gina",major:"CS",grade:84,year:1},{name:"Hao",major:"DS",grade:69,year:4}
+];
+const mClass={CS:'cs',DS:'ds',Math:'math'};
+const allCols=['name','major','grade','year'];
+const grpColors=['row-grp0','row-grp1','row-grp2','row-grp3'];
+
+function goPage(id){
+  document.querySelectorAll('.ttab').forEach((b,i)=>{b.classList.toggle('active',['col','row','manip','array','misc'][i]===id);});
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+}
+function goSub(pg,sub){
+  const p=document.getElementById('pg-'+pg);
+  p.querySelectorAll('.stab').forEach(b=>b.classList.toggle('active',b.textContent.trim()===sub));
+  p.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.getElementById(pg+'-'+sub).classList.add('active');
+}
+function mb(m){return`<span class="badge b-${mClass[m]||'bio'}">${m}</span>`;}
+function renderRows(id,data,faded=[],hi=[],newR=[]){
+  const tb=document.getElementById(id);tb.innerHTML='';
+  data.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if(faded.includes(i))tr.classList.add('row-fade');
+    if(hi.includes(i))tr.classList.add('row-hi');
+    if(newR.includes(i))tr.classList.add('row-new');
+    tr.innerHTML=`<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.year}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+// ---- COLUMN OPS ----
+let selCols=['name','grade'];
+function initSelect(){
+  const hdr=document.getElementById('sel-hdr');hdr.innerHTML='';
+  allCols.forEach(c=>{
+    const th=document.createElement('th');th.textContent=c;
+    if(selCols.includes(c))th.className='th-sel';
+    th.onclick=()=>{selCols.includes(c)?(selCols.length>1&&(selCols=selCols.filter(x=>x!==c))):selCols.push(c);initSelect();document.getElementById('sel-info').textContent=selCols.length+' selected';document.getElementById('sel-code').textContent=`tbl.select(${selCols.map(c=>'"'+c+'"').join(', ')})`;};
+    hdr.appendChild(th);
+  });
+  const tb=document.getElementById('sel-body');tb.innerHTML='';
+  students.slice(0,5).forEach(r=>{const tr=document.createElement('tr');allCols.forEach(c=>{const td=document.createElement('td');if(!selCols.includes(c))td.style.opacity='.15';td.innerHTML=c==='major'?mb(r[c]):r[c];tr.appendChild(td);});tb.appendChild(tr);});
+}
+initSelect();
+let dropCols=[];
+function initDrop(){
+  const hdr=document.getElementById('drop-hdr');hdr.innerHTML='';
+  allCols.forEach(c=>{
+    const th=document.createElement('th');th.textContent=c+(dropCols.includes(c)?' ✕':'');
+    if(dropCols.includes(c))th.style.cssText='text-decoration:line-through;opacity:.4';
+    th.onclick=()=>{dropCols.includes(c)?(dropCols=dropCols.filter(x=>x!==c)):dropCols.push(c);initDrop();document.getElementById('drop-info').textContent=dropCols.length+' dropped';document.getElementById('drop-code').textContent=dropCols.length?`tbl.drop(${dropCols.map(c=>'"'+c+'"').join(', ')})`:'tbl.drop()';};
+    hdr.appendChild(th);
+  });
+  const tb=document.getElementById('drop-body');tb.innerHTML='';
+  students.slice(0,5).forEach(r=>{const tr=document.createElement('tr');allCols.forEach(c=>{const td=document.createElement('td');if(dropCols.includes(c))td.style.opacity='.1';td.innerHTML=c==='major'?mb(r[c]):r[c];tr.appendChild(td);});tb.appendChild(tr);});
+}
+initDrop();
+const wcDef={score:{col:'score',fn:r=>r.grade},letter:{col:'letter grade',fn:r=>r.grade>=90?'A':r.grade>=80?'B':r.grade>=70?'C':'D'},pass:{col:'pass',fn:r=>r.grade>=75?'True':'False'}};
+function wcPreview(){const d=wcDef[document.getElementById('wc-choice').value];document.getElementById('wc-hdr').innerHTML=`<th>name</th><th>major</th><th>grade</th><th>${d.col}</th>`;document.getElementById('wc-code').textContent=`tbl.with_column("${d.col}", make_array(...))`;const tb=document.getElementById('wc-body');tb.innerHTML='';students.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td style="opacity:.3">—</td>`;tb.appendChild(tr);});}
+function applyWC(){const d=wcDef[document.getElementById('wc-choice').value];document.getElementById('wc-hdr').innerHTML=`<th>name</th><th>major</th><th>grade</th><th class="th-sel">${d.col}</th>`;const tb=document.getElementById('wc-body');tb.innerHTML='';students.forEach(r=>{const tr=document.createElement('tr');tr.className='row-new';tr.innerHTML=`<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td><strong>${d.fn(r)}</strong></td>`;tb.appendChild(tr);});}
+wcPreview();
+function applyRelabel(){const old=document.getElementById('rl-old').value,nw=document.getElementById('rl-new').value||old;document.getElementById('rl-code').textContent=`tbl.relabeled("${old}", "${nw}")`;const hdr=document.getElementById('rl-hdr');hdr.innerHTML='';allCols.map(c=>c===old?nw:c).forEach((c,i)=>{const th=document.createElement('th');th.textContent=c;if(allCols[i]===old)th.className='th-sel';hdr.appendChild(th);});const tb=document.getElementById('rl-body');tb.innerHTML='';students.slice(0,5).forEach(r=>{const tr=document.createElement('tr');allCols.forEach(c=>{tr.innerHTML+=`<td>${c==='major'?mb(r[c]):r[c]}</td>`;});tb.appendChild(tr);});}
+applyRelabel();
+function showColumn(){const col=document.getElementById('col-pick').value;const out=document.getElementById('col-arr-out');out.innerHTML=`<span class="albl">column("${col}")</span>`;students.forEach(r=>{const d=document.createElement('div');d.className='ac hi';d.textContent=col==='major'?r[col][0]:r[col];d.title=String(r[col]);out.appendChild(d);});document.getElementById('col-out-code').textContent=`tbl.column("${col}")`;}
+showColumn();
+
+// ---- ROW OPS ----
+const predDefs={above:{fn:(v,x)=>v>x,label:'are.above',two:false},below:{fn:(v,x)=>v<x,label:'are.below',two:false},equal:{fn:(v,x)=>v===x,label:'are.equal_to',two:false},not_equal:{fn:(v,x)=>v!==x,label:'are.not_equal_to',two:false},aboveq:{fn:(v,x)=>v>=x,label:'are.above_or_equal_to',two:false},belowq:{fn:(v,x)=>v<=x,label:'are.below_or_equal_to',two:false},between:{fn:(v,x,y)=>v>=x&&v<y,label:'are.between',two:true},between_eq:{fn:(v,x,y)=>v>=x&&v<=y,label:'are.between_or_equal_to',two:true},strictly:{fn:(v,x,y)=>v>x&&v<y,label:'are.strictly_between',two:true}};
+function toggleWhere2(){const p=predDefs[document.getElementById('wh-pred').value];document.getElementById('wh-y-wrap').style.display=p.two?'flex':'none';}
+function updateWhereCode(){const col=document.getElementById('wh-col').value,pk=document.getElementById('wh-pred').value,p=predDefs[pk],x=document.getElementById('wh-val').value,y=document.getElementById('wh-val2').value;document.getElementById('where-code').textContent=p.two?`tbl.where("${col}", ${p.label}(${x}, ${y}))`:`tbl.where("${col}", ${p.label}(${x}))`;}
+function applyWhere(){const col=document.getElementById('wh-col').value,pk=document.getElementById('wh-pred').value,p=predDefs[pk],x=parseFloat(document.getElementById('wh-val').value),y=parseFloat(document.getElementById('wh-val2').value);const faded=students.map((r,i)=>!(p.two?p.fn(r[col],x,y):p.fn(r[col],x))?i:-1).filter(v=>v>=0);renderRows('wh-body',students,faded);document.getElementById('wh-info').textContent=`${students.length-faded.length} rows kept`;}
+renderRows('wh-body',students);updateWhereCode();
+function updateSortCode(){const col=document.getElementById('sort-col').value,dir=document.getElementById('sort-dir').value;document.getElementById('sort-code').textContent=dir==='desc'?`tbl.sort("${col}", descending=True)`:`tbl.sort("${col}")`;}
+function applySort(){const col=document.getElementById('sort-col').value,dir=document.getElementById('sort-dir').value;renderRows('sort-body',[...students].sort((a,b)=>dir==='asc'?(a[col]>b[col]?1:-1):(a[col]<b[col]?1:-1)));}
+renderRows('sort-body',students);updateSortCode();
+
+// TAKE — smart make_array
+let takeSelected=[0,2,4];
+function initTake(){
+  const tb=document.getElementById('take-body');tb.innerHTML='';
+  students.forEach((r,i)=>{
+    const tr=document.createElement('tr');tr.style.cursor='pointer';
+    if(takeSelected.includes(i))tr.classList.add('row-hi');
+    tr.innerHTML=`<td>${i}</td><td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.year}</td>`;
+    tr.onclick=()=>{takeSelected.includes(i)?(takeSelected=takeSelected.filter(x=>x!==i)):takeSelected.push(i);takeSelected.sort((a,b)=>a-b);initTake();updateTakeCode();};
+    tb.appendChild(tr);
+  });
+  updateTakeCode();
+}
+function updateTakeCode(){
+  const n=takeSelected.length;
+  document.getElementById('take-info').textContent=n+' row'+(n!==1?'s':'')+' selected';
+  if(n===0)document.getElementById('take-code').textContent='tbl.take(make_array())';
+  else if(n===1)document.getElementById('take-code').textContent=`tbl.take(${takeSelected[0]})`;
+  else document.getElementById('take-code').textContent=`tbl.take(make_array(${takeSelected.join(', ')}))`;
+}
+initTake();
+
+function updateSampCode(){const k=document.getElementById('samp-k').value,rep=document.getElementById('samp-rep').value;document.getElementById('samp-code').textContent=rep==='true'?`tbl.sample(${k})`:`tbl.sample(${k}, with_replacement=False)`;}
+function applySample(){const k=Math.min(parseInt(document.getElementById('samp-k').value)||4,8),rep=document.getElementById('samp-rep').value==='true';const chosen=[];if(rep){for(let i=0;i<k;i++)chosen.push(Math.floor(Math.random()*students.length));}else{const idx=[...Array(students.length).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}chosen.push(...idx.slice(0,k));}const tb=document.getElementById('samp-body');tb.innerHTML='';chosen.forEach(i=>{const r=students[i];const tr=document.createElement('tr');tr.className='row-hi';tr.innerHTML=`<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.year}</td>`;tb.appendChild(tr);});}
+updateSampCode();applySample();
+
+// ---- MANIP ----
+// APPLY — np functions only
+const applyFns={
+  round:{label:'np.round',fn:v=>Math.round(v*10)/10,col:'np.round(grade)'},
+  sqrt:{label:'np.sqrt',fn:v=>Math.round(Math.sqrt(v)*100)/100,col:'np.sqrt(grade)'},
+  abs:{label:'np.abs',fn:v=>Math.abs(v),col:'np.abs(grade)'},
+  square:{label:'np.square',fn:v=>v*v,col:'np.square(grade)'},
+  log:{label:'np.log',fn:v=>Math.round(Math.log(v)*1000)/1000,col:'np.log(grade)'},
+  floor:{label:'np.floor',fn:v=>Math.floor(v),col:'np.floor(grade)'},
+  ceil:{label:'np.ceil',fn:v=>Math.ceil(v),col:'np.ceil(grade)'}
+};
+function updateApplyCode(){const k=document.getElementById('apply-fn').value,d=applyFns[k];document.getElementById('apply-code').textContent=`tbl.apply(${d.label}, "grade")`;document.getElementById('apply-new-col').textContent='→ '+d.col;}
+function applyApply(){const k=document.getElementById('apply-fn').value,d=applyFns[k];const tb=document.getElementById('apply-body');tb.innerHTML='';students.forEach(r=>{const tr=document.createElement('tr');const res=d.fn(r.grade);tr.innerHTML=`<td>${r.name}</td><td>${r.grade}</td><td style="background:#E6F1FB;font-weight:500;color:#0C447C">${res}</td>`;tb.appendChild(tr);});document.getElementById('apply-hint').textContent=`np.${k} applied to each grade value independently`;}
+updateApplyCode();applyApply();
+
+function updateGrpCode(){const col=document.getElementById('grp-col').value,agg=document.getElementById('grp-agg').value;const m={count:'',mean:', np.mean',max:', np.max',min:', np.min',sum:', np.sum'}[agg];document.getElementById('grp-code').textContent=`tbl.group("${col}"${m})`;}
+function resetGroup(){renderGrpSrc([]);document.getElementById('grp-out-tbl').style.opacity='0';document.getElementById('grp-cards').innerHTML='';}
+function renderGrpSrc(colored){const tb=document.getElementById('grp-src');tb.innerHTML='';students.forEach((r,i)=>{const tr=document.createElement('tr');if(colored[i]!==undefined)tr.classList.add(grpColors[colored[i]]);tr.innerHTML=`<td>${r.name}</td><td>${mb(r.major)}</td><td>${r.grade}</td><td>${r.year}</td>`;tb.appendChild(tr);});}
+function animateGroup(){
+  const col=document.getElementById('grp-col').value,agg=document.getElementById('grp-agg').value;
+  const keys=[...new Set(students.map(r=>r[col]))].sort();
+  const colorMap={};keys.forEach((k,i)=>colorMap[k]=i);
+  renderGrpSrc(students.map(r=>colorMap[r[col]]));
+  setTimeout(()=>{
+    const aggFn={count:a=>a.length,mean:a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10,max:a=>Math.max(...a),min:a=>Math.min(...a),sum:a=>a.reduce((x,y)=>x+y,0)}[agg];
+    const aggLabel={count:'count',mean:'grade mean',max:'grade max',min:'grade min',sum:'grade sum'}[agg];
+    document.getElementById('grp-out-hdr').innerHTML=`<tr><th>${col}</th><th>${aggLabel}</th></tr>`;
+    const tb=document.getElementById('grp-out-body');tb.innerHTML='';
+    const gc=document.getElementById('grp-cards');gc.innerHTML='';
+    keys.forEach((k,i)=>{
+      const rows=students.filter(r=>r[col]===k);
+      const val=aggFn(rows.map(r=>r.grade));
+      const tr=document.createElement('tr');tr.classList.add(grpColors[colorMap[k]]);
+      tr.innerHTML=`<td><strong>${k}</strong></td><td><strong>${val}</strong></td>`;
+      tb.appendChild(tr);
+      const cls=mClass[k]||'bio';
+      const card=document.createElement('div');card.className='gcard '+cls;
+      card.innerHTML=`<div class="gtitle">${k}</div><div class="gval">${val}</div><div class="gsub">${aggLabel}</div>`;
+      gc.appendChild(card);
+    });
+    document.getElementById('grp-out-tbl').style.opacity='1';
+  },900);
+}
+renderGrpSrc([]);updateGrpCode();
+
+function updatePivotCode(){const c1=document.getElementById('pvt-col1').value,c2=document.getElementById('pvt-col2').value,vals=document.getElementById('pvt-vals').value,coll=document.getElementById('pvt-collect').value;document.getElementById('pvt-code').textContent=vals?`tbl.pivot("${c1}", "${c2}", "${vals}", ${coll==='mean'?'np.mean':coll==='max'?'np.max':coll==='sum'?'np.sum':'count'})`:`tbl.pivot("${c1}", "${c2}")`;}
+function renderPivot(){const c1=document.getElementById('pvt-col1').value,c2=document.getElementById('pvt-col2').value,vals=document.getElementById('pvt-vals').value,coll=document.getElementById('pvt-collect').value;const cols=[...new Set(students.map(r=>r[c1]))].sort();const rows=[...new Set(students.map(r=>r[c2]))].sort();const af={count:a=>a.length,mean:a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:0,max:a=>a.length?Math.max(...a):0,sum:a=>a.reduce((x,y)=>x+y,0)}[coll];let html=`<table class="vt"><thead><tr><th>${c2} ╲ ${c1}</th>`;cols.forEach(c=>html+=`<th>${c}</th>`);html+='<th style="opacity:.5">total</th></tr></thead><tbody>';const cT={};cols.forEach(c=>cT[c]=0);rows.forEach(rv=>{html+=`<tr><td><strong>${rv}</strong></td>`;let rt=0;cols.forEach(cv=>{const m=students.filter(r=>r[c1]===cv&&r[c2]===rv);const v=vals?af(m.map(r=>r[vals])):m.length;cT[cv]=(cT[cv]||0)+v;rt+=v;html+=`<td class="${v>0?'pvt-cell-hi':''}">${v||'0'}</td>`;});html+=`<td style="opacity:.5;font-weight:500">${rt}</td></tr>`;});html+='<tr style="border-top:1px solid var(--color-border-secondary)"><td style="opacity:.5;font-weight:500">total</td>';let grand=0;cols.forEach(c=>{html+=`<td style="opacity:.5;font-weight:500">${cT[c]||0}</td>`;grand+=cT[c]||0;});html+=`<td style="font-weight:500">${grand}</td></tr></tbody></table>`;document.getElementById('pvt-out').innerHTML=html;}
+updatePivotCode();renderPivot();
+
+const studentsA=[{id:1,name:'Alice',major:'CS'},{id:2,name:'Bob',major:'DS'},{id:3,name:'Cora',major:'Math'},{id:4,name:'Dev',major:'CS'},{id:5,name:'Eva',major:'DS'}];
+const scoresB=[{sid:1,grade:92},{sid:2,grade:75},{sid:3,grade:88},{sid:5,grade:95}];
+function initJoin(){let tb=document.getElementById('join-a');tb.innerHTML='';studentsA.forEach(r=>{const tr=document.createElement('tr');tr.id='ja-'+r.id;tr.innerHTML=`<td>${r.id}</td><td>${r.name}</td><td>${mb(r.major)}</td>`;tb.appendChild(tr);});tb=document.getElementById('join-b');tb.innerHTML='';scoresB.forEach(r=>{const tr=document.createElement('tr');tr.id='jb-'+r.sid;tr.innerHTML=`<td>${r.sid}</td><td>${r.grade}</td>`;tb.appendChild(tr);});document.getElementById('join-res').innerHTML='';document.getElementById('join-info').textContent='';}
+function animateJoin(){initJoin();const matches=studentsA.filter(a=>scoresB.some(b=>b.sid===a.id));const tb=document.getElementById('join-res');matches.forEach((a,i)=>{setTimeout(()=>{const b=scoresB.find(x=>x.sid===a.id);document.getElementById('ja-'+a.id)?.classList.add('row-hi');document.getElementById('jb-'+a.id)?.classList.add('row-hi2');const tr=document.createElement('tr');tr.className='row-new';tr.innerHTML=`<td>${a.id}</td><td>${a.name}</td><td>${mb(a.major)}</td><td>${b.grade}</td>`;tb.appendChild(tr);},i*450);});setTimeout(()=>{const u=studentsA.filter(a=>!scoresB.some(b=>b.sid===a.id));u.forEach(a=>document.getElementById('ja-'+a.id)?.classList.add('row-fade'));document.getElementById('join-info').textContent=`${matches.length} matched · id ${u.map(x=>x.id).join(',')} unmatched (dropped)`;},matches.length*450+100);}
+initJoin();
+
+// ---- ARRAYS ----
+function computeOp(a,b,op){if(op==='+')return a+b;if(op==='-')return a-b;if(op==='*')return a*b;if(op==='/')return b!==0?parseFloat((a/b).toFixed(2)):0;if(op==='>') return a>b?'True':'False';if(op==='<')return a<b?'True':'False';return a===b?'True':'False';}
+function isBool(op){return ['>', '<', '=='].includes(op);}
+
+// ARRAY ± ARRAY — random init
+function randomizeArith(){
+  for(let i=0;i<5;i++){document.getElementById('aa'+i).value=rnd(1,20);document.getElementById('ab'+i).value=rnd(1,20);}
+  for(let i=0;i<5;i++){document.getElementById('ar-r'+i).textContent='—';document.getElementById('ar-r'+i).className='ac res';}
+  document.getElementById('arith-hint').textContent='edit values or click randomize, then run';
+}
+function updateArithCode(){const op=document.getElementById('arith-op').value;document.getElementById('arith-code').textContent=`arr_a ${op} arr_b`;document.getElementById('arith-op-lbl').textContent=op;for(let i=0;i<5;i++){document.getElementById('ar-r'+i).textContent='—';document.getElementById('ar-r'+i).className='ac res';}}
+function animateArith(){
+  const op=document.getElementById('arith-op').value;
+  const aV=[0,1,2,3,4].map(i=>parseFloat(document.getElementById('aa'+i).value)||0);
+  const bV=[0,1,2,3,4].map(i=>parseFloat(document.getElementById('ab'+i).value)||0);
+  for(let i=0;i<5;i++){['aa','ab'].forEach(p=>{document.getElementById(p+i).style.borderColor='';document.getElementById(p+i).style.background='';});document.getElementById('ar-r'+i).textContent='—';document.getElementById('ar-r'+i).className='ac res';}
+  let i=0;
+  function step(){if(i>0){['aa','ab'].forEach(p=>{document.getElementById(p+(i-1)).style.borderColor='';document.getElementById(p+(i-1)).style.background='';});}if(i<5){['aa','ab'].forEach(p=>{document.getElementById(p+i).style.borderColor='#378ADD';document.getElementById(p+i).style.background='#E6F1FB';});setTimeout(()=>{['aa','ab'].forEach(p=>document.getElementById(p+i).style.background='');const res=computeOp(aV[i],bV[i],op);const el=document.getElementById('ar-r'+i);el.textContent=res;el.className=isBool(op)?(res==='True'?'ac bool-t':'ac bool-f'):'ac res hi';i++;step();},300);}else document.getElementById('arith-hint').textContent='done — computed element-wise';}
+  step();
+}
+randomizeArith(); updateArithCode();
+
+// ARRAY ± SCALAR — random init
+function randomizeScalar(){for(let i=0;i<5;i++)document.getElementById('sa'+i).value=rnd(1,20);for(let i=0;i<5;i++){document.getElementById('sr-r'+i).textContent='—';document.getElementById('sr-r'+i).className='ac res';}document.getElementById('scalar-hint').textContent='same scalar applied to every element';}
+function updateScalarCode(){const op=document.getElementById('scalar-op').value,v=document.getElementById('scalar-val').value||0;document.getElementById('scalar-code').textContent=`arr ${op} ${v}`;document.getElementById('scalar-op-lbl').textContent=op;for(let i=0;i<5;i++){document.getElementById('sr-r'+i).textContent='—';document.getElementById('sr-r'+i).className='ac res';}}
+function animateScalar(){
+  const op=document.getElementById('scalar-op').value,scalar=parseFloat(document.getElementById('scalar-val').value)||0;
+  const aV=[0,1,2,3,4].map(i=>parseFloat(document.getElementById('sa'+i).value)||0);
+  for(let i=0;i<5;i++){document.getElementById('sa'+i).style.borderColor='';document.getElementById('sr-r'+i).textContent='—';document.getElementById('sr-r'+i).className='ac res';}
+  let i=0;
+  function step(){if(i>0){document.getElementById('sa'+(i-1)).style.borderColor='';document.getElementById('sa'+(i-1)).style.background='';}if(i<5){document.getElementById('sa'+i).style.borderColor='#378ADD';document.getElementById('sa'+i).style.background='#E6F1FB';setTimeout(()=>{document.getElementById('sa'+i).style.background='';const res=computeOp(aV[i],scalar,op);const el=document.getElementById('sr-r'+i);el.textContent=res;el.className=isBool(op)?(res==='True'?'ac bool-t':'ac bool-f'):'ac res hi';i++;step();},300);}else document.getElementById('scalar-hint').textContent='done — scalar broadcast to all elements';}
+  step();
+}
+randomizeScalar(); updateScalarCode();
+
+// AGGREGATION
+const aggArr=[72,85,91,60,78,88,64,95];
+function updateAggCode(){const fn=document.getElementById('agg-fn').value;const m={mean:'np.mean(arr)',sum:'sum(arr)',max:'max(arr)',min:'min(arr)',std:'np.std(arr)',len:'len(arr)',count_nz:'np.count_nonzero(arr)'};document.getElementById('agg-code').textContent=m[fn];}
+function initAggCells(){const c=document.getElementById('agg-cells');c.innerHTML='<span class="albl">arr</span>';aggArr.forEach((v,i)=>{const d=document.createElement('div');d.className='ac';d.id='aggc-'+i;d.textContent=v;c.appendChild(d);});}
+function applyAgg(){const fn=document.getElementById('agg-fn').value;const mean=aggArr.reduce((a,b)=>a+b,0)/aggArr.length;const res={mean:Math.round(mean*100)/100,sum:aggArr.reduce((a,b)=>a+b,0),max:Math.max(...aggArr),min:Math.min(...aggArr),std:Math.round(Math.sqrt(aggArr.reduce((a,b)=>a+(b-mean)**2,0)/aggArr.length)*100)/100,len:aggArr.length,count_nz:aggArr.filter(x=>x!==0).length}[fn];document.getElementById('agg-result').textContent=res;for(let i=0;i<aggArr.length;i++)document.getElementById('aggc-'+i).classList.add('hi');setTimeout(()=>{for(let i=0;i<aggArr.length;i++)document.getElementById('aggc-'+i).classList.remove('hi');},700);}
+updateAggCode();initAggCells();
+
+// ARANGE
+function updateArange(){const s=parseInt(document.getElementById('ar-start').value)||0,e=parseInt(document.getElementById('ar-stop').value)||10,st=parseInt(document.getElementById('ar-step').value)||1;document.getElementById('arange-code').textContent=`np.arange(${s}, ${e}, ${st})`;const vis=document.getElementById('arange-vis');vis.innerHTML='';const arr=[];if(st!==0){for(let v=s;(st>0?v<e:v>e)&&arr.length<50;v+=st)arr.push(v);}arr.forEach(v=>{const d=document.createElement('div');d.className='arange-cell';d.textContent=v;vis.appendChild(d);});document.getElementById('arange-hint').textContent=`${arr.length} elements · stop (${e}) excluded`;}
+function animateArange(){document.getElementById('arange-vis').querySelectorAll('.arange-cell').forEach((c,i)=>{c.classList.remove('hi');setTimeout(()=>c.classList.add('hi'),i*60);});}
+updateArange();
+
+// ITEM — separate, with index labels
+const itemArr=[72,85,91,60,78,88,64,95];
+function initItemCells(){
+  const c=document.getElementById('item-cells');c.innerHTML='<span class="albl">array</span>';
+  itemArr.forEach((v,i)=>{const d=document.createElement('div');d.className='ac';d.id='ic-'+i;d.textContent=v;d.title='index '+i;c.appendChild(d);});
+  const ir=document.getElementById('item-idx-row');ir.innerHTML='<span class="albl" style="font-size:11px;color:var(--color-text-secondary)">index</span>';
+  itemArr.forEach((v,i)=>{const d=document.createElement('div');d.style.cssText='width:40px;text-align:center;font-size:11px;color:var(--color-text-secondary);flex-shrink:0';d.textContent=i;ir.appendChild(d);});
+}
+function highlightItem(){
+  const idx=parseInt(document.getElementById('item-idx').value);
+  const n=itemArr.length,real=idx<0?n+idx:idx;
+  for(let i=0;i<n;i++)document.getElementById('ic-'+i).className='ac';
+  if(real>=0&&real<n){document.getElementById('ic-'+real).className='ac selected';document.getElementById('item-result').textContent=`= ${itemArr[real]}`;document.getElementById('item-code').textContent=`array.item(${idx})`;}
+  else document.getElementById('item-result').textContent='index out of range';
+}
+initItemCells();highlightItem();
+
+// APPEND — accumulates
+let appendArr=[72,85,91,60,78];
+function resetAppend(){appendArr=[72,85,91,60,78];renderAppendCells();document.getElementById('append-hint').textContent='original array · run to keep appending';}
+function renderAppendCells(){
+  const c=document.getElementById('append-cells');c.innerHTML='<span class="albl">array</span>';
+  appendArr.forEach((v,i)=>{const d=document.createElement('div');d.className='ac'+(i>=5?' appended':'');d.textContent=v;c.appendChild(d);});
+  document.getElementById('append-hint').textContent=`${appendArr.length} elements · original had 5`;
+}
+function updateAppendCode(){const v=document.getElementById('append-val').value||0;document.getElementById('append-code').textContent=`np.append(array, ${v})`;}
+function doAppend(){const v=parseFloat(document.getElementById('append-val').value)||0;appendArr=[...appendArr,v];renderAppendCells();updateAppendCode();}
+resetAppend();updateAppendCode();
+
+// ---- MISC ----
+function applyStr(){const s=document.getElementById('str-input').value||'',fn=document.getElementById('str-fn').value;let res,code;if(fn==='len'){res=s.length;code=`len("${s}")`;}else if(fn==='split'){res=JSON.stringify(s.split(' '));code=`"${s}".split(" ")`;}else if(fn==='upper'){res=s.toUpperCase();code=`"${s}".upper()`;}else if(fn==='lower'){res=s.toLowerCase();code=`"${s}".lower()`;}else if(fn==='replace'){res=s.replace(/a/gi,'@');code=`"${s}".replace("a","@")`;}else{const arr=s.split(' ');res=arr.join(' - ');code=`" - ".join(["${arr.join('","')}"])`;}document.getElementById('str-code').textContent=code;document.getElementById('str-result').textContent=res;}
+applyStr();
+
+const spModels={fair:{props:[0.5,0.5],labels:['heads','tails']},die:{props:[1/6,1/6,1/6,1/6,1/6,1/6],labels:['1','2','3','4','5','6']},biased:{props:[0.3,0.7],labels:['heads','tails']},three:{props:[0.5,0.3,0.2],labels:['A','B','C']}};
+const spColors=['hi','res','selected','appended','bool-t','bool-f'];
+function updateSpCode(){const n=document.getElementById('sp-n').value,m=document.getElementById('sp-model').value,mod=spModels[m];document.getElementById('sp-code').textContent=`sample_proportions(${n}, make_array(${mod.props.map(p=>p.toFixed(2)).join(', ')}))`;}
+function doSampleProp(){
+  const n=parseInt(document.getElementById('sp-n').value)||100,m=document.getElementById('sp-model').value,mod=spModels[m];
+  const counts=mod.props.map(()=>0);
+  for(let i=0;i<n;i++){let r=Math.random(),cum=0;for(let j=0;j<mod.props.length;j++){cum+=mod.props[j];if(r<cum){counts[j]++;break;}}}
+  const out=document.getElementById('sp-out');out.innerHTML='';
+  mod.labels.forEach((l,i)=>{const d=document.createElement('div');d.className='ac '+spColors[i%spColors.length];d.style.cssText='width:72px;height:64px;flex-direction:column;gap:3px;font-size:12px';d.innerHTML=`<span style="font-size:11px">${l}</span><span style="font-size:16px;font-weight:500">${(counts[i]/n).toFixed(2)}</span><span style="font-size:10px;opacity:.7">${counts[i]}/${n}</span>`;out.appendChild(d);});
+  document.getElementById('sp-hint').textContent=`model: [${mod.props.map(p=>p.toFixed(2)).join(', ')}] · n=${n}`;
+}
+updateSpCode();doSampleProp();
+
+const pctArr=[61,69,72,75,78,84,85,88,91,92,95];
+function initPctCells(){const c=document.getElementById('pct-cells');c.innerHTML='<span class="albl">sorted</span>';pctArr.forEach((v,i)=>{const d=document.createElement('div');d.className='ac';d.id='pcc-'+i;d.textContent=v;c.appendChild(d);});}
+function updatePctCode(){const p=document.getElementById('pct-p').value;document.getElementById('pct-code').textContent=`percentile(${p}, arr)`;}
+function doPercentile(){const p=parseInt(document.getElementById('pct-p').value)||50,n=pctArr.length,idx=Math.max(0,Math.min(n-1,Math.ceil(p/100*n)-1));for(let i=0;i<n;i++)document.getElementById('pcc-'+i).className='ac'+(i<=idx?' hi':'');document.getElementById('pct-result').textContent=pctArr[idx];document.getElementById('pct-info').textContent=`${idx+1} of ${n} values counted`;}
+initPctCells();doPercentile();updatePctCode();
+</script>
